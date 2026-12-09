@@ -4,9 +4,8 @@
 #include <array>
 #include "Parameters.h"
 #include "DSP/TuneEngine.h"
-#include "Licensing/RemoteLicenseClient.h"
 
-class AutoTune007Processor : public juce::AudioProcessor, private juce::ChangeListener
+class AutoTune007Processor : public juce::AudioProcessor
 {
 public:
     AutoTune007Processor();
@@ -46,7 +45,6 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
 
-    RemoteLicenseClient& getLicense() noexcept { return license; }
 
     struct Telemetry
     {
@@ -59,13 +57,6 @@ public:
     } telemetry;
 
 private:
-    void changeListenerCallback (juce::ChangeBroadcaster*) override;
-
-    RemoteLicenseClient license;
-    // The audio callback reads only this atomic authorization snapshot; it
-    // never performs network, disk, cryptographic, or licensing operations.
-    std::atomic<bool> licenseActive { false };
-    bool audioLicenseState = false; // audio-thread-owned transition tracker
     aura::TuneEngine engine;
     std::atomic<bool> clearHistogram { false };
     std::atomic<float>* pBypass = nullptr, *pKey = nullptr, *pScale = nullptr, *pRetune = nullptr,
