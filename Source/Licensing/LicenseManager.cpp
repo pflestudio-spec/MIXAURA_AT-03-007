@@ -6,6 +6,15 @@
 
 namespace
 {
+class LambdaLicenseJob final : public juce::ThreadPoolJob
+{
+public:
+    explicit LambdaLicenseJob (std::function<void()> fn) : ThreadPoolJob ("MixAura license request"), job (std::move (fn)) {}
+    JobStatus runJob() override { job(); return jobHasFinished; }
+private:
+    std::function<void()> job;
+};
+
 const juce::String apiUrl = "https://jnsz5sed4b.zite.so/api/license.json";
 
 juce::var makePayload (std::initializer_list<std::pair<juce::String, juce::var>> values)
@@ -65,7 +74,7 @@ juce::String LicenseManager::getDeviceId()
 
 void LicenseManager::runAsync (std::function<void()> job)
 {
-    pool.addJob ([job = std::move (job)]() mutable { job(); }, true);
+    pool.addJob (new LambdaLicenseJob (std::move (job)), true);
 }
 
 juce::var LicenseManager::postJson (const juce::var& payload, bool& networkError)
@@ -74,10 +83,10 @@ juce::var LicenseManager::postJson (const juce::var& payload, bool& networkError
     const auto body = juce::JSON::toString (payload);
     juce::URL url (apiUrl);
     url = url.withPOSTData (body);
-    juce::URL::InputStreamOptions options (juce::URL::ParameterHandling::inAddress);
-    options = options.withConnectionTimeoutMs (9000)
-                     .withHttpRequestCmd ("POST")
-                     .withExtraHeaders ("Content-Type: application/json\r\nAccept: application/json\r\n");
+    const auto options = juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)
+                            .withConnectionTimeoutMs (9000)
+                            .withHttpRequestCmd ("POST")
+                            .withExtraHeaders ("Content-Type: application/json\r\nAccept: application/json\r\n");
     std::unique_ptr<juce::InputStream> stream (url.createInputStream (options));
     if (stream == nullptr)
     {
