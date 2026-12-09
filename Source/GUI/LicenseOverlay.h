@@ -12,9 +12,10 @@ public:
 
 private:
     AutoTune007Processor& processor;
-    juce::Label title, subtitle, emailLabel, codeLabel, statusLabel;
-    juce::TextEditor emailInput, codeInput;
+    juce::Label title, subtitle, emailLabel, codeLabel, ownerPasswordLabel, statusLabel;
+    juce::TextEditor emailInput, codeInput, ownerPasswordInput;
     juce::TextButton requestButton { "ENVIAR CÓDIGO POR E-MAIL" };
     juce::TextButton activateButton { "ATIVAR LICENÇA" };
+    juce::TextButton ownerButton { "ENTRAR COMO PROPRIETÁRIO" };
     juce::String lastStatus;
 };
