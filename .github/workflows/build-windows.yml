@@ -61,7 +61,7 @@ jobs:
           $code = $LASTEXITCODE
           if ($code -ne 0) { exit $code }
 
-      - name: Run DSP, click/dropout, real-time, presets and remote-license security tests
+      - name: Run DSP, click/dropout, real-time and preset tests
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
@@ -97,7 +97,6 @@ jobs:
           Copy-Item "Installer/INSTALAR.bat", "Installer/LEIA-ME.txt", "MANUAL.md", "PRESETS_VOCAIS.md", "MIXAURA_FINAL_DSP_AUDIT.md", "LICENSES.md" $pkg
           $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
           if ([string]::IsNullOrWhiteSpace($vcpkgRoot)) { $vcpkgRoot = "C:\vcpkg" }
-          Copy-Item (Join-Path $vcpkgRoot "installed/x64-windows-static/share/openssl/copyright") "$pkg/OpenSSL-LICENSE.txt"
           $zipPath = "MIXAURA-AT-2001-Win64.zip"
           Compress-Archive -Path $pkg -DestinationPath $zipPath -Force
           $zipHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
