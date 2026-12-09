@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
+#include "GUI/LicenseOverlay.h"
 #include "GUI/AuraLookAndFeel.h"
 #include "GUI/VirtualKeyboard.h"
 #include "GUI/LevelMeter.h"
@@ -40,6 +41,7 @@ private:
     void updateKeyReadout();
 
     AutoTune007Processor& proc;
+    LicenseOverlay licenseOverlay;
     AuraLookAndFeel lnf;
 
     // top bar
