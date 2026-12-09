@@ -50,6 +50,7 @@ LicenseOverlay::LicenseOverlay (AutoTune007Processor& p) : processor (p)
     ownerButton.onClick = [this]
     {
         processor.getLicenseManager().activateOwner (emailInput.getText(), ownerPasswordInput.getText());
+        ownerPasswordInput.clear();
         refresh();
     };
     for (auto* component : { (Component*) &requestButton, (Component*) &activateButton, (Component*) &ownerButton })
