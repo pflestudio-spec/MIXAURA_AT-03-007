@@ -132,7 +132,7 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setResizable (true, true);
     setResizeLimits ((int) (baseW * 0.70f), (int) (baseH * 0.70f), (int) baseW, (int) baseH);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (baseW / baseH);
-    setSize (992, 720);
+    setSize (950, 690);
     addAndMakeVisible (licenseOverlay);
     licenseOverlay.setVisible (! proc.isLicenseActive());
     proc.getLicenseManager().validateCached();
