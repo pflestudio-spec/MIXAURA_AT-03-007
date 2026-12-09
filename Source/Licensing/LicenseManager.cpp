@@ -41,7 +41,7 @@ LicenseManager::LicenseManager()
     CachedActivation cached;
     if (loadActivation (cached))
     {
-        active.store (cached.validatedAtMs > 0 && juce::Time::getCurrentTime().toMilliseconds() - cached.validatedAtMs < juce::RelativeTime::days (30).inMilliseconds());
+        active.store (cached.validatedAtMs > 0 && juce::Time::getCurrentTime().toMilliseconds() - cached.validatedAtMs < juce::RelativeTime::days (1).inMilliseconds());
         setStatus (active.load() ? "Licença salva. Verificando ativação online..." : "Verifique sua licença para continuar.");
     }
 }
@@ -216,7 +216,7 @@ void LicenseManager::validateCached()
             setStatus ("Licença ativa.");
         }
         else if (networkError && cached.validatedAtMs > 0
-                 && juce::Time::getCurrentTime().toMilliseconds() - cached.validatedAtMs < juce::RelativeTime::days (30).inMilliseconds())
+                 && juce::Time::getCurrentTime().toMilliseconds() - cached.validatedAtMs < juce::RelativeTime::days (1).inMilliseconds())
         {
             active.store (true);
             setStatus ("Modo offline temporário — a licença será revalidada quando houver conexão.");
