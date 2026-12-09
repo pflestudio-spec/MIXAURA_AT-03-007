@@ -4,7 +4,6 @@ project(AutoTune007 VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-find_package(OpenSSL 3.0 REQUIRED COMPONENTS Crypto)
 # Static MSVC runtime: no Visual C++ Redistributable needed on the user's machine
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
@@ -49,10 +48,6 @@ target_sources(AutoTune007 PRIVATE
     Source/PluginEditor.cpp
     Source/GUI/AuraLookAndFeel.cpp
     Source/GUI/VirtualKeyboard.cpp
-    Source/GUI/ActivationPanel.cpp
-    Source/Licensing/RemoteLicenseClient.cpp
-    Source/Licensing/FaazeLease.cpp
-    Source/Licensing/Ed25519Verifier.cpp
     ${DSP_SOURCES})
 
 target_compile_definitions(AutoTune007 PUBLIC
@@ -64,7 +59,6 @@ target_link_libraries(AutoTune007
     PRIVATE
         juce::juce_audio_utils
         juce::juce_cryptography
-        OpenSSL::Crypto
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
