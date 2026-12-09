@@ -34,7 +34,7 @@ ActivationPanel::ActivationPanel (RemoteLicenseClient& licenseToUse)
 
     keyField.setMultiLine (false);
     keyField.setReturnKeyStartsNewLine (false);
-    keyField.setTextToShowWhenEmpty ("ZYN-XXXXX-XXXXX-XXXXX-XXXXX", Colour (0xff858585));
+    keyField.setTextToShowWhenEmpty ("ZYN-XXXX-XXXX-XXXX-XXXX", Colour (0xff858585));
     keyField.setSelectAllWhenFocused (true);
     keyField.setJustification (Justification::centred);
     addAndMakeVisible (keyField);
