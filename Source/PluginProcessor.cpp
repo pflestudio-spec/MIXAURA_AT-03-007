@@ -32,21 +32,10 @@ AutoTune007Processor::AutoTune007Processor()
     for (int i = 0; i < 12; ++i)
         pNotes[(size_t) i] = apvts.getRawParameterValue (ParamIDs::note (i));
 
-    // Remote HTTPS validation starts on the license worker. The audio callback
-    // consumes only the atomic snapshot and never performs network or disk I/O.
-    license.addChangeListener (this);
-    license.revalidateStored();
-    licenseActive.store (false, std::memory_order_release);
 }
 
 AutoTune007Processor::~AutoTune007Processor()
 {
-    license.removeChangeListener (this);
-}
-
-void AutoTune007Processor::changeListenerCallback (juce::ChangeBroadcaster*)
-{
-    licenseActive.store (license.isLicensed(), std::memory_order_release);
 }
 
 void AutoTune007Processor::prepareToPlay (double sampleRate, int samplesPerBlock)
@@ -71,26 +60,6 @@ void AutoTune007Processor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 {
     juce::ScopedNoDenormals noDenormals;
 
-    // The real-time callback reads only the atomic snapshot updated after an
-    // HTTPS response on the licensing worker thread.
-    const bool licensed = licenseActive.load (std::memory_order_acquire);
-    if (licensed != audioLicenseState)
-    {
-        // Discard stale PSOLA grains and delay history when entitlement changes.
-        // reset() is bounded, allocation-free and is reached only on this state edge.
-        engine.resetForLicenseTransition();
-        audioLicenseState = licensed;
-    }
-    if (! licensed)
-    {
-        midi.clear();
-        const int numIn = getTotalNumInputChannels();
-        const int numSamples = buffer.getNumSamples();
-        for (int ch = numIn; ch < getTotalNumOutputChannels(); ++ch)
-            buffer.clear (ch, 0, numSamples);
-        engine.processDry (buffer.getArrayOfWritePointers(), juce::jmin (numIn, 2), numSamples);
-        return;
-    }
     // MIDI target notes: held notes (any octave) become the allowed notes while "MIDI" is on
     for (const auto meta : midi)
     {
