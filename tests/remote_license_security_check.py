@@ -70,8 +70,14 @@ check(
     and "Crypt32" in (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"),
 )
 check(
-    "Activation accepts one individual license key without collecting buyer email",
+    "Activation accepts one individual signed-lease key without collecting buyer email",
     "emailField" not in activation and "license.activate (key)" in activation,
+)
+check(
+    "Activation UI documents Faaze signed-lease key format and normalizes pasted keys",
+    "ZYN-XXXX-XXXX-XXXX-XXXX" in activation
+    and "toUpperCase()" in client_cpp
+    and 'removeCharacters (" \\t\\r\\n")' in client_cpp,
 )
 check(
     "Audio callback consumes only the atomic authorization snapshot",
