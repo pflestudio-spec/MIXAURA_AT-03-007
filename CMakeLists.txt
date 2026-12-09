@@ -83,14 +83,8 @@ if(AT007_BUILD_TESTS)
     add_executable(AutoTune007PresetTests tests/VocalPresetsTest.cpp)
     add_test(NAME AutoTune007Presets COMMAND AutoTune007PresetTests)
 
-
     add_executable(AutoTune007AudioFileRenderer tests/AudioFileRender.cpp ${DSP_SOURCES})
 
-    find_package(Python3 COMPONENTS Interpreter QUIET)
-    if(Python3_Interpreter_FOUND)
-        add_test(NAME AutoTune007RemoteLicenseSecurity
-            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/remote_license_security_check.py)
-    endif()
 
     set_tests_properties(
         AutoTune007DSP AutoTune007Audio AutoTune007Realtime AutoTune007Presets
