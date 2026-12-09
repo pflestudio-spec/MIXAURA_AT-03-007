@@ -144,6 +144,7 @@ bool LicenseManager::loadActivation (CachedActivation& cached)
 
 void LicenseManager::requestCode (juce::String email)
 {
+    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para vincular a licença."); return; }
     if (busy.exchange (true)) return;
     setStatus ("Solicitando código por e-mail...");
     runAsync ([this, email = email.trim().toLowerCase()] {
@@ -157,6 +158,7 @@ void LicenseManager::requestCode (juce::String email)
 
 void LicenseManager::activateBuyer (juce::String email, juce::String code)
 {
+    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para vincular a licença."); return; }
     if (busy.exchange (true)) return;
     setStatus ("Ativando licença...");
     runAsync ([this, email = email.trim().toLowerCase(), code = code.trim().toUpperCase()] {
@@ -176,6 +178,7 @@ void LicenseManager::activateBuyer (juce::String email, juce::String code)
 
 void LicenseManager::activateOwner (juce::String email, juce::String password)
 {
+    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para vincular o acesso do proprietário."); return; }
     if (busy.exchange (true)) return;
     setStatus ("Validando acesso do proprietário...");
     runAsync ([this, email = email.trim().toLowerCase(), password] {
@@ -195,6 +198,7 @@ void LicenseManager::activateOwner (juce::String email, juce::String password)
 
 void LicenseManager::validateCached()
 {
+    if (deviceId.isEmpty()) { active.store (false); setStatus ("Não foi possível identificar este computador para validar a licença."); return; }
     if (busy.exchange (true)) return;
     CachedActivation cached;
     if (! loadActivation (cached))
