@@ -2,10 +2,8 @@ name: MIXAURA AT 2001 — Windows VST3 CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "feat/mixaura-at-2001-faaze", "fix/faaze-license-key-input"]
     tags: ["v*"]
-  pull_request:
-    branches: ["feat/mixaura-at-2001-faaze"]
   workflow_dispatch:
 
 permissions:
