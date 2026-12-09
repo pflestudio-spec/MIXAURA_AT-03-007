@@ -65,11 +65,10 @@ void LicenseManager::setStatus (const juce::String& message)
 
 juce::String LicenseManager::getDeviceId()
 {
-    auto value = deviceFile.loadFileAsString().trim();
-    if (value.length() >= 24) return value;
-    value = juce::Uuid().toString().removeCharacters ("-");
-    deviceFile.replaceWithText (value);
-    return value;
+    const auto hardwareId = juce::SystemStats::getUniqueDeviceID().trim();
+    if (hardwareId.isEmpty()) return {};
+    const auto fingerprint = "com.pflestudio.mixaura:" + hardwareId;
+    return juce::SHA256 (fingerprint.toRawUTF8(), (size_t) fingerprint.getNumBytesAsUTF8()).toHexString();
 }
 
 void LicenseManager::runAsync (std::function<void()> job)
