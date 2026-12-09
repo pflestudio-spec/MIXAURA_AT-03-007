@@ -14,7 +14,7 @@ const char* rootLabels[12] = { "C", "C# / Db", "D", "D# / Eb", "E", "F", "F# / G
 
 } // namespace
 
-AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorEditor (&p), proc (p)
+AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorEditor (&p), proc (p), licenseOverlay (p)
 {
     setLookAndFeel (&lnf);
     auto& ap = proc.apvts;
@@ -133,6 +133,9 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setResizeLimits ((int) (baseW * 0.70f), (int) (baseH * 0.70f), (int) baseW, (int) baseH);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (baseW / baseH);
     setSize (992, 720);
+    addAndMakeVisible (licenseOverlay);
+    licenseOverlay.setVisible (! proc.isLicenseActive());
+    proc.getLicenseManager().validateCached();
     startTimerHz (30);
 }
 
@@ -323,6 +326,14 @@ void AutoTune007Editor::timerCallback()
                          dontSendNotification);
 
     if (listening && ++keyTick % 15 == 0) updateKeyReadout();
+
+    licenseOverlay.refresh();
+    const bool locked = ! proc.isLicenseActive();
+    if (licenseOverlay.isVisible() != locked)
+    {
+        licenseOverlay.setVisible (locked);
+        if (locked) licenseOverlay.toFront (false);
+    }
 }
 
 void AutoTune007Editor::paint (Graphics& g)
@@ -362,6 +373,7 @@ void AutoTune007Editor::paint (Graphics& g)
 
 void AutoTune007Editor::resized()
 {
+    licenseOverlay.setBounds (getLocalBounds());
     const float s = getWidth() / baseW;
     auto R = [s] (float x, float y, float w, float h) { return Rectangle<float> (x * s, y * s, w * s, h * s); };
     auto I = [&R] (float x, float y, float w, float h) { return R (x, y, w, h).toNearestInt(); };
