@@ -14,7 +14,7 @@ const char* rootLabels[12] = { "C", "C# / Db", "D", "D# / Eb", "E", "F", "F# / G
 
 } // namespace
 
-AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorEditor (&p), proc (p), activationPanel (proc.getLicense())
+AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorEditor (&p), proc (p)
 {
     setLookAndFeel (&lnf);
     auto& ap = proc.apvts;
@@ -125,8 +125,6 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     makeLabel (hdrCharacter, "CORREÇÃO DE VOZ & SAÍDA", true);
     makeLabel (statusLabel, "");
     statusLabel.setJustificationType (Justification::centredRight);
-    statusLabel.setTooltip ("Clique com o botão direito para gerenciar a ativação.");
-    statusLabel.addMouseListener (this, false);
 
     for (auto* k : { &formant, &inGain, &outGain }) k->slider.setDoubleClickReturnValue (true, 0.0);
 
@@ -135,47 +133,13 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setResizeLimits ((int) (baseW * 0.70f), (int) (baseH * 0.70f), (int) baseW, (int) baseH);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (baseW / baseH);
     setSize (992, 720);
-    addAndMakeVisible (activationPanel);
-    activationPanel.setVisible (! proc.getLicense().isLicensed());
     startTimerHz (30);
 }
 
 AutoTune007Editor::~AutoTune007Editor()
 {
     stopTimer();
-    statusLabel.removeMouseListener (this);
     setLookAndFeel (nullptr);
-}
-
-void AutoTune007Editor::mouseDown (const MouseEvent& event)
-{
-    if (event.eventComponent != &statusLabel || ! event.mods.isPopupMenu()
-        || ! proc.getLicense().isLicensed())
-        return;
-
-    PopupMenu menu;
-    menu.addItem (1, "Desativar licença neste computador...");
-    Component::SafePointer<AutoTune007Editor> safeThis (this);
-    menu.showMenuAsync (PopupMenu::Options().withTargetComponent (&statusLabel),
-                        [safeThis] (int selection)
-    {
-        if (safeThis == nullptr || selection != 1)
-            return;
-
-        AlertWindow::showYesNoCancelBox (
-            AlertWindow::WarningIcon,
-            "Desativar licença",
-            "Este computador será removido das ativações desta licença. Continuar?",
-            "Desativar",
-            "Cancelar",
-            {},
-            safeThis.getComponent(),
-            ModalCallbackFunction::create ([safeThis] (int result)
-            {
-                if (safeThis != nullptr && result == 1)
-                    safeThis->proc.getLicense().deactivate();
-            }));
-    });
 }
 
 Label& AutoTune007Editor::makeLabel (Label& l, const String& text, bool header)
@@ -320,13 +284,6 @@ void AutoTune007Editor::updateKeyReadout()
 
 void AutoTune007Editor::timerCallback()
 {
-    const bool needsActivation = ! proc.getLicense().isLicensed();
-    if (activationPanel.isVisible() != needsActivation)
-    {
-        activationPanel.setVisible (needsActivation);
-        if (needsActivation) activationPanel.toFront (false);
-    }
-
     auto& t = proc.telemetry;
     const bool bypassed = getParam (ParamIDs::bypass) > 0.5f;
     const bool corrOn = getParam (ParamIDs::correction) > 0.5f;
@@ -503,6 +460,4 @@ void AutoTune007Editor::resized()
     autoKeyResult.setBounds (I (934, 794, 286, 24));
     autoKeyInfo.setBounds (I (934, 818, 290, 68));
 
-    activationPanel.setBounds (getLocalBounds());
-    if (activationPanel.isVisible()) activationPanel.toFront (false);
 }
