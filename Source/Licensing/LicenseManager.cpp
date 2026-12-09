@@ -200,6 +200,10 @@ void LicenseManager::activateOwner (juce::String email, juce::String password)
 void LicenseManager::validateCached()
 {
     if (deviceId.isEmpty()) { active.store (false); setStatus ("Não foi possível identificar este computador para validar a licença."); return; }
+    const auto nowMs = juce::Time::getCurrentTime().toMilliseconds();
+    auto lastAttempt = lastValidationAttemptMs.load();
+    if (nowMs - lastAttempt < juce::RelativeTime::seconds (300).inMilliseconds()) return;
+    if (! lastValidationAttemptMs.compare_exchange_strong (lastAttempt, nowMs)) return;
     if (busy.exchange (true)) return;
     CachedActivation cached;
     if (! loadActivation (cached))
