@@ -79,7 +79,7 @@ void AutoTune007Processor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         buffer.clear (ch, 0, numSamples);
 
     aura::TuneSettings s;
-    s.bypass = pBypass->load() > 0.5f;
+    s.bypass = pBypass->load() > 0.5f || ! license.isActive();
     s.key = (int) pKey->load();
     s.scale = (int) pScale->load();
     s.retuneMs = pRetune->load();
