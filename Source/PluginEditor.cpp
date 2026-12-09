@@ -327,6 +327,7 @@ void AutoTune007Editor::timerCallback()
 
     if (listening && ++keyTick % 15 == 0) updateKeyReadout();
 
+    proc.getLicenseManager().validateCached();
     licenseOverlay.refresh();
     const bool locked = ! proc.isLicenseActive();
     if (licenseOverlay.isVisible() != locked)
