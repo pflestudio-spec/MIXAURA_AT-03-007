@@ -4,6 +4,7 @@
 #include <array>
 #include "Parameters.h"
 #include "DSP/TuneEngine.h"
+#include "Licensing/LicenseManager.h"
 
 class AutoTune007Processor : public juce::AudioProcessor
 {
@@ -44,6 +45,8 @@ public:
     float getMonophonyRatio() const { return telemetry.monophony.load(); }
 
     juce::AudioProcessorValueTreeState apvts;
+    LicenseManager& getLicenseManager() noexcept { return license; }
+    bool isLicenseActive() const noexcept { return license.isActive(); }
 
 
     struct Telemetry
@@ -58,6 +61,7 @@ public:
 
 private:
     aura::TuneEngine engine;
+    LicenseManager license;
     std::atomic<bool> clearHistogram { false };
     std::atomic<float>* pBypass = nullptr, *pKey = nullptr, *pScale = nullptr, *pRetune = nullptr,
                       * pHumanize = nullptr, *pFlex = nullptr, *pA4 = nullptr, *pTransition = nullptr, *pAmount = nullptr,
