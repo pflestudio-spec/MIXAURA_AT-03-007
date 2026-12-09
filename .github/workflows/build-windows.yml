@@ -2,9 +2,8 @@ name: MIXAURA AT 2001 — Windows VST3 CI
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main", "feat/mixaura-at-2001-faaze", "fix/faaze-license-key-input"]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,7 +16,6 @@ jobs:
     timeout-minutes: 55
     permissions:
       contents: read
-      issues: write
 
     steps:
       - name: Checkout source
@@ -48,6 +46,10 @@ jobs:
           python tests/remote_license_security_check.py 2>&1 | Tee-Object -FilePath ci-logs/license-security.log
           $code = $LASTEXITCODE
           if ($code -ne 0) { exit $code }
+
+      - name: Smoke-test Faaze signed-lease endpoint
+        shell: pwsh
+        run: python tests/faaze_endpoint_smoke.py
 
       - name: Cache JUCE FetchContent sources
         uses: actions/cache@v4
@@ -141,28 +143,6 @@ jobs:
             pluginval-logs/
           if-no-files-found: warn
           retention-days: 21
-
-      - name: Comment failure analysis on the pull request
-        if: failure() && github.event_name == 'pull_request'
-        continue-on-error: true
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const marker = '<!-- mix-aura-ci-diagnostics -->';
-            const report = fs.existsSync('AUTO_FIX_SUGGESTIONS.md')
-              ? fs.readFileSync('AUTO_FIX_SUGGESTIONS.md', 'utf8')
-              : 'The CI job failed before the diagnostic report could be generated. Inspect the workflow logs.';
-            const body = `${marker}\n## Mix Aura CI — falha detectada\n\n${report}\n\nO relatório sugere verificações; não altera o DSP nem faz commit automático. Revise os logs completos e valide qualquer correção com os testes.`;
-            const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-            const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
-            const previous = comments.find(c => c.user?.type === 'Bot' && c.body?.includes(marker));
-            if (previous) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            }
 
   publish-release:
     name: Publish tagged Windows release
