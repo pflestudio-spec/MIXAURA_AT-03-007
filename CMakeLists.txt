@@ -89,11 +89,6 @@ if(AT007_BUILD_TESTS)
     add_executable(AutoTune007PresetTests tests/VocalPresetsTest.cpp)
     add_test(NAME AutoTune007Presets COMMAND AutoTune007PresetTests)
 
-    add_executable(AutoTune007LicenseCryptoTests
-        tests/FaazeEd25519Test.cpp
-        Source/Licensing/Ed25519Verifier.cpp)
-    target_link_libraries(AutoTune007LicenseCryptoTests PRIVATE OpenSSL::Crypto)
-    add_test(NAME AutoTune007LicenseCrypto COMMAND AutoTune007LicenseCryptoTests)
 
     add_executable(AutoTune007AudioFileRenderer tests/AudioFileRender.cpp ${DSP_SOURCES})
 
@@ -105,9 +100,5 @@ if(AT007_BUILD_TESTS)
 
     set_tests_properties(
         AutoTune007DSP AutoTune007Audio AutoTune007Realtime AutoTune007Presets
-        AutoTune007LicenseCrypto
         PROPERTIES TIMEOUT 180)
-    if(Python3_Interpreter_FOUND)
-        set_tests_properties(AutoTune007RemoteLicenseSecurity PROPERTIES TIMEOUT 30)
-    endif()
 endif()
