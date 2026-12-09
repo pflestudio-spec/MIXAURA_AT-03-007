@@ -26,6 +26,7 @@ private:
 
     juce::ThreadPool pool { 1 };
     std::atomic<bool> active { false }, busy { false };
+    std::atomic<juce::int64> lastValidationAttemptMs { 0 };
     mutable juce::CriticalSection statusLock;
     juce::String status;
     juce::File dataDirectory, activationFile, deviceFile;
