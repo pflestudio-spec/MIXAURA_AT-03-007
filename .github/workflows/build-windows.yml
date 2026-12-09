@@ -5,7 +5,7 @@ on:
     branches: ["main"]
     tags: ["v*"]
   pull_request:
-    branches: ["main"]
+    branches: ["feat/mixaura-at-2001-faaze"]
   workflow_dispatch:
 
 permissions:
