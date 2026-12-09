@@ -1,46 +1,53 @@
-# MIXAURA AT 2001 — validação do projeto
+# MIXAURA AT 2001 — auditoria técnica
 
-## Ambiente auditado
+## Escopo e versão
 
 - Repositório: `pflestudio-spec/MIXAURA_AT-03-007`
-- Framework: C++17, JUCE 8.0.4 e CMake 3.22+.
-- Ambiente local: Linux x86_64, CMake 3.28.3, GCC 13.3.0, OpenSSL 3.0.13.
-- O código da aplicação foi recuperado do ZIP fornecido; o checkout original
-  continha somente `README.md`.
+- Branch: `feat/mixaura-at-2001-faaze`
+- Commit da compilação examinada: `95cfe4414404dd881f05019011d55e03350fbcae`
+- Plataforma de build: Windows Server 2022, x64, MSVC 2022, Release
+- Framework: JUCE 8.0.4; C++17; CMake
+- Processamento: detector YIN monofônico, quantização por escala e deslocamento TD-PSOLA.
 
-## Licenciamento
+## Resultados confirmados na CI
 
-O cliente usa as rotas documentadas de lease Faaze (`/v1/activate`,
-`/v1/refresh` e `/v1/deactivate`) no slug e License Code definidos para o
-produto. Ele valida a assinatura Ed25519, o vínculo de produto/dispositivo e a
-validade antes de ativar o processamento. Lease e chave do comprador são
-persistidas com DPAPI no Windows. HTTP, criptografia e disco ficam fora de
-`processBlock()`, que consulta somente o snapshot atômico de autorização.
-
-O SDK JUCE referenciado no guia da Faaze não estava disponível no repositório
-GitHub indicado quando a auditoria foi feita; foi usada a API pública
-documentada e OpenSSL 3 para verificar Ed25519. O fluxo exige conexão para
-ativação/renovação; uma lease assinada válida permite uso offline até expirar.
-
-## Testes locais
-
-| Validação | Resultado |
+| Verificação | Resultado |
 |---|---|
-| CMake configure e build Release Linux (VST3, Standalone e testes) | Aprovado |
-| DSP/offline | Aprovado |
-| Qualidade de áudio | Aprovado |
-| Segurança realtime | Aprovado |
-| Presets | Aprovado |
-| Vetores criptográficos Ed25519 RFC 8032 e rejeição de assinatura alterada/truncada | Aprovado |
-| Guardrails estáticos de licenciamento | Aprovado |
-| Windows x64 / MSVC 2022 Release (VST3 e Standalone) | Aprovado no [GitHub Actions run 48250237229](https://github.com/pflestudio-spec/MIXAURA_AT-03-007/actions/runs/48250237229) |
-| CTest no Windows | 6/6 aprovados |
-| pluginval Windows, strictness 5 | Aprovado |
-| ZIP Windows x64 e verificação SHA-256 | Aprovados; artefato `mixaura-at-2001-win64-ci-1` no run |
-| Ativações e revogações reais de compradores | Não executadas |
-| FL Studio em Windows | Não executado neste ambiente |
+| Configuração CMake e compilação VST3/Standalone Windows x64 | Aprovado |
+| Testes automatizados CTest | 4/4 aprovados |
+| Testes de DSP e afinação sintética | Aprovados |
+| Testes de continuidade/qualidade com sinais sintéticos | Aprovados |
+| Segurança realtime do TuneEngine: alocação dinâmica após prepareToPlay | 0 alocações detectadas |
+| Blocos variáveis e alinhamento de latência | Aprovados |
+| Presets | Aprovados |
+| pluginval, strictness 5 | SUCCESS |
+| Pacote ZIP Windows x64 | Gerado |
 
-Testes reais de licença exigem chaves individuais e alterações de estado na
-loja Faaze do proprietário. Não foram enviadas chaves fictícias nem alterado
-qualquer registro da loja. pluginval verificou o plugin VST3, mas não substitui
-um teste de instalação e uso dentro do FL Studio.
+O pluginval reportou sucesso. O subteste separado chamado "VST3 validator" foi ignorado porque o executável externo do validador não foi configurado; isso não invalida o resultado geral do pluginval, mas deve ser registrado.
+
+## Revisão do processamento de áudio
+
+- O áudio é processado por um detector YIN, corretor de nota/escala e motor TD-PSOLA.
+- O motor mantém caminho seco com latência fixa, suaviza ganho e mistura, e evita redimensionamento de buffers no caminho DSP depois da preparação.
+- Os testes sintéticos cobrem 44,1 kHz, 48 kHz e 96 kHz, várias notas, escalas, velocidades de correção, vibrato, formante, ganho, bypass e continuidade após pequenos intervalos.
+- O teste realtime exercita blocos de tamanhos diferentes, mede latência por impulso e monitora alocações no TuneEngine.
+
+## Limites que não podem ser declarados como aprovados
+
+- Não foi feito teste auditivo humano com gravações reais de vozes nem comparação cega com Waves Tune.
+- Não foi executado teste manual dentro do FL Studio nesta execução.
+- O detector é monofônico: vocais isolados são o caso de uso adequado; acordes, backing vocals simultâneos e instrumentos sobrepostos podem confundir a detecção.
+- Testes com tons sintéticos não garantem ausência absoluta de estalos, artefatos ou travamentos em todos os computadores, drivers, buffers e gravações.
+- pluginval não substitui teste prolongado no host real.
+
+## Licenciamento — pendências para venda
+
+O código atual aponta para a API Zite própria, com ativação de comprador, validação de token/dispositivo e acesso do proprietário. A ativação local no Windows usa DPAPI; a rede e a persistência são executadas fora do callback de áudio.
+
+Ainda não há evidência de teste ponta a ponta de envio real de e-mail, ativação de comprador, revogação, transferência de dispositivo ou estoque de 2.000 códigos. A configuração do segredo `ZITE_OWNER_MASTER_PASSWORD` no workspace também não foi confirmada nesta auditoria. Portanto, não declarar o licenciamento pronto para clientes até executar esses testes.
+
+A revisão estática identificou pontos a reforçar antes de uma operação comercial: adicionar limitação de tentativas ao endpoint público de acesso do proprietário; tornar a reserva de códigos concorrente/atômica; e tratar falhas ao salvar a ativação local sem marcar a licença como ativada. A rotação do segredo mestre também exige cuidado, pois ele participa da derivação da chave que protege o estoque já gerado.
+
+## Conclusão
+
+A versão examinada **compila e passa pelos testes automatizados de DSP, realtime, presets e pluginval**. Isso confirma uma base técnica promissora para correção vocal monofônica. Não comprova paridade sonora com Waves Tune, ausência universal de artefatos, validação manual no FL Studio nem prontidão comercial do licenciamento. Esses itens exigem os testes reais listados acima.
