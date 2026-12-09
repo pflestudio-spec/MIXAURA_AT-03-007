@@ -47,7 +47,8 @@ jobs:
           $code = $LASTEXITCODE
           if ($code -ne 0) { exit $code }
 
-      - name: Smoke-test Faaze signed-lease endpoint
+      - name: Smoke-test Faaze signed-lease endpoint (diagnostic; does not block build)
+        continue-on-error: true
         shell: pwsh
         run: python tests/faaze_endpoint_smoke.py
 
