@@ -72,7 +72,9 @@ RemoteLicenseClient::~RemoteLicenseClient()
 
 void RemoteLicenseClient::activate (const juce::String& licenseKey)
 {
-    const auto key = licenseKey.trim();
+    // Normalize case and whitespace from copied Faaze buyer keys before activation.
+    auto key = licenseKey.trim().toUpperCase();
+    key = key.removeCharacters (" \t\r\n");
     if (key.isEmpty())
     {
         setState (false, false, "Informe a chave individual recebida após a compra.");
