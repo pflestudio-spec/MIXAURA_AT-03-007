@@ -29,7 +29,7 @@ RULES = [
     (r"pluginval|strictness|validation failed|failed to load|could not load",
      "pluginval rejected the VST3. Review pluginval logs for the first failing test, then inspect bus layouts, parameter/state serialization, editor construction/destruction and plugin metadata."),
     (r"remote license|license|licence|HTTPS|activation",
-     "Faaze signed-lease integration may be affected. Preserve the documented lease endpoints and Ed25519 verification; never add signing seeds, private keys, administrative credentials or customer license keys to the repository. Keep network, persistence and crypto work outside the audio callback."),
+     "License API or activation flow may be affected. Check the current MixAura API contract, owner-secret configuration, token/device validation, rate limits and email delivery. Never commit master secrets, buyer codes or tokens; keep network, persistence and cryptography outside the audio callback."),
 ]
 
 
