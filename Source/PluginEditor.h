@@ -5,7 +5,6 @@
 #include "GUI/VirtualKeyboard.h"
 #include "GUI/LevelMeter.h"
 #include "GUI/PitchGraph.h"
-#include "GUI/ActivationPanel.h"
 
 class AutoTune007Editor : public juce::AudioProcessorEditor,
                           private juce::Timer
@@ -42,7 +41,6 @@ private:
     void updateKeyReadout();
 
     AutoTune007Processor& proc;
-    ActivationPanel activationPanel;
     AuraLookAndFeel lnf;
 
     // top bar
