@@ -49,6 +49,10 @@ jobs:
           $code = $LASTEXITCODE
           if ($code -ne 0) { exit $code }
 
+      - name: Smoke-test Faaze signed-lease endpoint
+        shell: pwsh
+        run: python tests/faaze_endpoint_smoke.py
+
       - name: Cache JUCE FetchContent sources
         uses: actions/cache@v4
         with:
