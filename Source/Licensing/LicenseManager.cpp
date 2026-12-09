@@ -149,7 +149,7 @@ void LicenseManager::requestCode (juce::String email)
     setStatus ("Solicitando código por e-mail...");
     runAsync ([this, email = email.trim().toLowerCase()] {
         bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "request" }, { "email", email } }), networkError);
+        const auto response = postJson (makePayload ({ { "action", "request" }, { "productId", "mixaura-autotune" }, { "email", email } }), networkError);
         if (getOk (response)) setStatus ("Solicitação processada. Confira sua caixa de entrada e o spam.");
         else setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Não foi possível solicitar o código.").toString());
         busy.store (false);
@@ -162,7 +162,7 @@ void LicenseManager::activateBuyer (juce::String email, juce::String code)
     setStatus ("Ativando licença...");
     runAsync ([this, email = email.trim().toLowerCase(), code = code.trim().toUpperCase()] {
         bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "activate" }, { "email", email }, { "code", code }, { "deviceId", deviceId } }), networkError);
+        const auto response = postJson (makePayload ({ { "action", "activate" }, { "productId", "mixaura-autotune" }, { "email", email }, { "code", code }, { "deviceId", deviceId } }), networkError);
         if (getOk (response))
         {
             CachedActivation cached { email, response.getProperty ("token", {}).toString(), "buyer", juce::Time::getCurrentTime().toMilliseconds() };
@@ -181,7 +181,7 @@ void LicenseManager::activateOwner (juce::String email, juce::String password)
     setStatus ("Validando acesso do proprietário...");
     runAsync ([this, email = email.trim().toLowerCase(), password] {
         bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "owner" }, { "email", email }, { "password", password }, { "deviceId", deviceId } }), networkError);
+        const auto response = postJson (makePayload ({ { "action", "owner" }, { "productId", "mixaura-autotune" }, { "email", email }, { "password", password }, { "deviceId", deviceId } }), networkError);
         if (getOk (response))
         {
             CachedActivation cached { email, response.getProperty ("token", {}).toString(), "owner", juce::Time::getCurrentTime().toMilliseconds() };
@@ -206,7 +206,7 @@ void LicenseManager::validateCached()
     }
     runAsync ([this, cached] {
         bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "validate" }, { "email", cached.email }, { "token", cached.token }, { "deviceId", deviceId } }), networkError);
+        const auto response = postJson (makePayload ({ { "action", "validate" }, { "productId", "mixaura-autotune" }, { "email", cached.email }, { "token", cached.token }, { "deviceId", deviceId } }), networkError);
         if (getOk (response))
         {
             auto updated = cached;
