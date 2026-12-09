@@ -5,7 +5,7 @@ using namespace juce;
 
 namespace
 {
-constexpr float baseW = 1240.0f, baseH = 900.0f;
+constexpr float baseW = 1240.0f, baseH = 697.5f;
 
 String keyName (int key, int scale) { return noteNames()[key] + (scale == 2 ? " menor" : " Maior"); }
 String noteWithOctave (int midi) { return midi < 0 ? String ("--") : noteNames()[midi % 12] + String (midi / 12 - 1); }
@@ -132,7 +132,7 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setResizable (true, true);
     setResizeLimits ((int) (baseW * 0.70f), (int) (baseH * 0.70f), (int) baseW, (int) baseH);
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (baseW / baseH);
-    setSize (950, 690);
+    setSize (960, 540);
     addAndMakeVisible (licenseOverlay);
     licenseOverlay.setVisible (! proc.isLicenseActive());
     proc.getLicenseManager().validateCached();
@@ -379,13 +379,13 @@ void AutoTune007Editor::resized()
     auto I = [&R] (float x, float y, float w, float h) { return R (x, y, w, h).toNearestInt(); };
     auto knob = [&I] (Knob& k, float x, float y, float w, float h)
     {
-        k.label.setBounds (I (x, y, w, 16));
-        k.slider.setBounds (I (x + (w - h * 0.85f) * 0.5f, y + 16, h * 0.85f, h - 16));
+        k.label.setBounds (I (x, y, w, 15));
+        k.slider.setBounds (I (x + (w - h * 0.78f) * 0.5f, y + 15, h * 0.78f, h - 15));
     };
 
     panels.clear();
 
-    // ---- top bar (0..76)
+    // Header: keep the preset workflow and gain controls unchanged.
     prevPreset.setBounds (I (300, 20, 36, 36));
     presetBox.setBounds (I (340, 20, 270, 36));
     nextPreset.setBounds (I (614, 20, 36, 36));
@@ -394,82 +394,83 @@ void AutoTune007Editor::resized()
     statusLabel.setBounds (I (930, 6, 290, 16));
     bypassButton.setBounds (I (1090, 26, 132, 34));
 
-    // ---- left: correction (12..312, 88..612)
-    panels.add (R (12, 88, 300, 524));
-    hdrCorrection.setBounds (I (24, 94, 200, 20));
-    knob (speed, 18, 120, 144, 150);      knob (transition, 162, 120, 144, 150);
-    knob (tolCents, 18, 282, 144, 150);   knob (tolTime, 162, 282, 144, 150);
-    vibratoButton.setBounds (I (28, 450, 268, 32));
-    vibDepth.label.setBounds (I (28, 496, 268, 16));
-    vibDepth.slider.setBounds (I (24, 516, 276, 30));
+    // Three main panels, compacted vertically without changing DSP or parameter bindings.
+    panels.add (R (12, 88, 300, 330));
+    hdrCorrection.setBounds (I (24, 94, 260, 20));
+    knob (speed, 18, 116, 144, 100);
+    knob (transition, 162, 116, 144, 100);
+    knob (tolCents, 18, 220, 144, 100);
+    knob (tolTime, 162, 220, 144, 100);
+    vibratoButton.setBounds (I (28, 326, 268, 30));
+    vibDepth.label.setBounds (I (28, 360, 268, 16));
+    vibDepth.slider.setBounds (I (24, 378, 276, 26));
 
-    // ---- centre: readouts + graph (322..918)
-    panels.add (R (322, 88, 596, 524));
+    panels.add (R (322, 88, 596, 330));
     const float cx = 332, cw = 576;
-    lblIn.setBounds (I (cx, 96, 110, 18));          valIn.setBounds (I (cx, 116, 110, 30));
-    lblNote.setBounds (I (cx + 130, 96, 170, 18));  valNote.setBounds (I (cx + 130, 112, 170, 54));
-    lblCents.setBounds (I (cx + 310, 96, 130, 18)); valCents.setBounds (I (cx + 310, 116, 130, 36));
-    lblOut.setBounds (I (cx + cw - 110, 96, 110, 18)); valOut.setBounds (I (cx + cw - 110, 116, 110, 30));
+    lblIn.setBounds (I (cx, 96, 110, 18));
+    valIn.setBounds (I (cx, 116, 110, 28));
+    lblNote.setBounds (I (cx + 130, 96, 170, 18));
+    valNote.setBounds (I (cx + 130, 112, 170, 48));
+    lblCents.setBounds (I (cx + 310, 96, 130, 18));
+    valCents.setBounds (I (cx + 310, 116, 130, 32));
+    lblOut.setBounds (I (cx + cw - 110, 96, 110, 18));
+    valOut.setBounds (I (cx + cw - 110, 116, 110, 28));
     valNote.setFont (Font (FontOptions (46.0f * s, Font::bold)));
     valCents.setFont (Font (FontOptions (30.0f * s, Font::bold)));
     valIn.setFont (Font (FontOptions (18.0f * s, Font::bold)));
     valOut.setFont (Font (FontOptions (18.0f * s, Font::bold)));
-    inMeter.setBounds (I (332, 176, 30, 428));
-    outMeter.setBounds (I (878, 176, 30, 428));
-    graph.setBounds (I (368, 176, 504, 428));
+    inMeter.setBounds (I (332, 164, 30, 244));
+    outMeter.setBounds (I (878, 164, 30, 244));
+    graph.setBounds (I (368, 164, 504, 244));
 
-    // ---- right: output & formant (928..1228)
-    panels.add (R (928, 88, 300, 524));
-    hdrCharacter.setBounds (I (940, 94, 200, 20));
-    correctionButton.setBounds (I (944, 120, 268, 34));
-    knob (amount, 934, 162, 144, 140);  knob (mix, 1078, 162, 144, 140);
-    knob (humanize, 934, 306, 144, 140); knob (flex, 1078, 306, 144, 140);
-    lblFormant.setBounds (I (944, 456, 130, 16));
-    formantModeBox.setBounds (I (944, 476, 130, 30));
-    knob (formant, 1078, 452, 144, 150);
+    panels.add (R (928, 88, 300, 330));
+    hdrCharacter.setBounds (I (940, 94, 270, 20));
+    correctionButton.setBounds (I (944, 116, 268, 30));
+    knob (amount, 934, 150, 144, 104);
+    knob (mix, 1078, 150, 144, 104);
+    knob (humanize, 934, 254, 144, 104);
+    knob (flex, 1078, 254, 144, 104);
+    lblFormant.setBounds (I (944, 366, 120, 16));
+    formantModeBox.setBounds (I (944, 384, 130, 26));
+    knob (formant, 1078, 360, 144, 54);
 
-    // ---- keyboard row (12..1228, 622..752)
-    panels.add (R (12, 622, 1216, 130));
-    keyboard.setBounds (I (20, 630, 1060, 116));
-    midiButton.setBounds (I (1092, 650, 126, 32));
-    resetScaleButton.setBounds (I (1092, 694, 126, 32));
+    // Keyboard remains full-width and keeps all twelve selectable notes.
+    panels.add (R (12, 428, 1216, 78));
+    keyboard.setBounds (I (20, 434, 1060, 64));
+    midiButton.setBounds (I (1092, 438, 126, 28));
+    resetScaleButton.setBounds (I (1092, 472, 126, 28));
 
-    // ---- bottom (762..888)
-    panels.add (R (12, 762, 290, 128));
-    hdrRange.setBounds (I (22, 766, 200, 18));
+    // Bottom controls are reorganized into five compact groups.
+    panels.add (R (12, 516, 220, 169));
+    hdrRange.setBounds (I (22, 522, 190, 18));
     for (int i = 0; i < rangeButtons.size(); ++i)
     {
         const int col = i % 3, row = i / 3;
-        rangeButtons[i]->setBounds (I (22.0f + static_cast<float> (col) * 92.0f,
-                                       788.0f + static_cast<float> (row) * 33.0f,
-                                       86.0f, 28.0f));
+        rangeButtons[i]->setBounds (I (22.0f + (float) col * 68.0f, 544.0f + (float) row * 34.0f, 64.0f, 28.0f));
     }
 
-    panels.add (R (310, 762, 120, 128));
-    hdrRef.setBounds (I (320, 766, 100, 18));
-    knob (a4, 314, 782, 112, 106);
+    panels.add (R (240, 516, 112, 169));
+    hdrRef.setBounds (I (250, 522, 92, 18));
+    knob (a4, 248, 544, 96, 128);
 
-    panels.add (R (438, 762, 290, 128));
-    hdrRoot.setBounds (I (448, 766, 100, 18));
+    panels.add (R (360, 516, 250, 169));
+    hdrRoot.setBounds (I (370, 522, 220, 18));
     for (int i = 0; i < 12; ++i)
     {
-        const int col = i % 3, row = i / 3;
-        rootButtons[i]->setBounds (I (448.0f + static_cast<float> (col) * 92.0f,
-                                      788.0f + static_cast<float> (row) * 25.0f,
-                                      86.0f, 22.0f));
+        const int col = i % 4, row = i / 4;
+        rootButtons[i]->setBounds (I (370.0f + (float) col * 56.0f, 544.0f + (float) row * 38.0f, 52.0f, 32.0f));
     }
 
-    panels.add (R (736, 762, 180, 128));
-    hdrScale.setBounds (I (746, 766, 100, 18));
-    scaleBox.setBounds (I (746, 788, 160, 28));
-    lblMonitor.setBounds (I (746, 822, 160, 16));
-    monitorBox.setBounds (I (746, 840, 160, 28));
+    panels.add (R (618, 516, 190, 169));
+    hdrScale.setBounds (I (628, 522, 170, 18));
+    scaleBox.setBounds (I (628, 544, 170, 28));
+    lblMonitor.setBounds (I (628, 580, 170, 16));
+    monitorBox.setBounds (I (628, 598, 170, 28));
 
-    panels.add (R (924, 762, 304, 128));
-    hdrAutoKey.setBounds (I (934, 766, 100, 18));
-    listenButton.setBounds (I (1030, 766, 86, 24));
-    applyKeyButton.setBounds (I (1120, 766, 100, 24));
-    autoKeyResult.setBounds (I (934, 794, 286, 24));
-    autoKeyInfo.setBounds (I (934, 818, 290, 68));
-
+    panels.add (R (816, 516, 412, 169));
+    hdrAutoKey.setBounds (I (826, 522, 100, 18));
+    listenButton.setBounds (I (930, 520, 100, 26));
+    applyKeyButton.setBounds (I (1036, 520, 100, 26));
+    autoKeyResult.setBounds (I (826, 550, 390, 24));
+    autoKeyInfo.setBounds (I (826, 576, 390, 96));
 }
