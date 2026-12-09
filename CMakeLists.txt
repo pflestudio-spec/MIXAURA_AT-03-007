@@ -46,6 +46,8 @@ set(DSP_SOURCES
 target_sources(AutoTune007 PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
+    Source/GUI/LicenseOverlay.cpp
+    Source/Licensing/LicenseManager.cpp
     Source/GUI/AuraLookAndFeel.cpp
     Source/GUI/VirtualKeyboard.cpp
     ${DSP_SOURCES})
