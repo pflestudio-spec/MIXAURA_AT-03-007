@@ -33,11 +33,14 @@ ativação/renovação; uma lease assinada válida permite uso offline até expi
 | Presets | Aprovado |
 | Vetores criptográficos Ed25519 RFC 8032 e rejeição de assinatura alterada/truncada | Aprovado |
 | Guardrails estáticos de licenciamento | Aprovado |
-| Windows x64 / MSVC / pluginval | Pendente de GitHub Actions |
+| Windows x64 / MSVC 2022 Release (VST3 e Standalone) | Aprovado no [GitHub Actions run 48250237229](https://github.com/pflestudio-spec/MIXAURA_AT-03-007/actions/runs/48250237229) |
+| CTest no Windows | 6/6 aprovados |
+| pluginval Windows, strictness 5 | Aprovado |
+| ZIP Windows x64 e verificação SHA-256 | Aprovados; artefato `mixaura-at-2001-win64-ci-1` no run |
 | Ativações e revogações reais de compradores | Não executadas |
 | FL Studio em Windows | Não executado neste ambiente |
 
 Testes reais de licença exigem chaves individuais e alterações de estado na
 loja Faaze do proprietário. Não foram enviadas chaves fictícias nem alterado
-qualquer registro da loja. O build Linux não é um binário Windows e não deve
-ser instalado no Windows.
+qualquer registro da loja. pluginval verificou o plugin VST3, mas não substitui
+um teste de instalação e uso dentro do FL Studio.

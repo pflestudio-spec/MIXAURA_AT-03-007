@@ -27,12 +27,17 @@
 - Guardrails estáticos de endpoints, bindings, verificação criptográfica,
   persistência DPAPI e separação da thread de áudio aprovados.
 - CMake/Release Linux VST3 e Standalone construídos; seis testes CTest passaram.
+- Windows x64/MSVC 2022: build Release VST3 e Standalone aprovado no GitHub
+  Actions; 6/6 testes CTest e pluginval (strictness 5) passaram. O ZIP de
+  instalação foi gerado e o checksum SHA-256 verificado.
+- Execução Windows: [GitHub Actions run 48250237229](https://github.com/pflestudio-spec/MIXAURA_AT-03-007/actions/runs/48250237229),
+  no commit `ae9553810ab70bc28aa3eec378813407a86921e5`. O run inclui o artefato
+  `mixaura-at-2001-win64-ci-1` com `MIXAURA-AT-2001-Win64.zip`.
 - A ativação, revogação, expiração e limite de dispositivos de compradores reais
   não foram executados: exigem chaves individuais e estado de produção da loja.
   Nenhuma chave de teste foi inventada nem enviada à Faaze.
-- O binário Linux não é um build Windows; Windows/MSVC, pluginval Windows e
-  FL Studio dependem do workflow/ambiente Windows e ainda precisam de evidência
-  de execução correspondente.
+- FL Studio não foi executado neste ambiente. pluginval verifica conformidade
+  VST3, mas não substitui um teste de instalação e uso no FL Studio.
 
 ## Documentação oficial consultada
 
