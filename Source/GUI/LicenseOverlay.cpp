@@ -39,20 +39,7 @@ LicenseOverlay::LicenseOverlay (AutoTune007Processor& p) : processor (p)
         processor.getLicenseManager().activateBuyer (emailInput.getText(), codeInput.getText());
         refresh();
     };
-    ownerLabel.setText ("ACESSO PERMANENTE DO PROPRIETÁRIO", dontSendNotification);
-    ownerLabel.setColour (Label::textColourId, Colour (0xffffc45e));
-    addAndMakeVisible (ownerLabel);
-    ownerPasswordInput.setTextToShowWhenEmpty ("Senha mestra do proprietário", Colours::grey);
-    ownerPasswordInput.setPasswordCharacter (0x2022);
-    addAndMakeVisible (ownerPasswordInput);
-    ownerButton.onClick = [this]
-    {
-        processor.getLicenseManager().activateOwner (emailInput.getText(), ownerPasswordInput.getText());
-        ownerPasswordInput.clear();
-        refresh();
-    };
-
-    for (auto* component : { (Component*) &requestButton, (Component*) &activateButton, (Component*) &ownerButton })
+    for (auto* component : { (Component*) &requestButton, (Component*) &activateButton })
         addAndMakeVisible (component);
 
     statusLabel.setJustificationType (Justification::centred);
@@ -69,14 +56,13 @@ void LicenseOverlay::refresh()
     const bool busy = processor.getLicenseManager().isBusy();
     requestButton.setEnabled (! busy);
     activateButton.setEnabled (! busy);
-    ownerButton.setEnabled (! busy);
 }
 
 void LicenseOverlay::paint (Graphics& g)
 {
     g.fillAll (Colour (0xf0080810));
     auto card = getLocalBounds().toFloat().reduced (juce::jmax (18.0f, getWidth() * 0.08f));
-    card.setHeight (juce::jmin (card.getHeight(), 500.0f));
+    card.setHeight (juce::jmin (card.getHeight(), 390.0f));
     card.setCentre (getLocalBounds().toFloat().getCentre());
     g.setColour (Colour (0xff11121b));
     g.fillRoundedRectangle (card, 18.0f);
@@ -88,7 +74,7 @@ void LicenseOverlay::paint (Graphics& g)
 
 void LicenseOverlay::resized()
 {
-    auto area = getLocalBounds().withSizeKeepingCentre (juce::jmin (500, getWidth() - 32), juce::jmin (480, getHeight() - 32));
+    auto area = getLocalBounds().withSizeKeepingCentre (juce::jmin (500, getWidth() - 32), juce::jmin (390, getHeight() - 32));
     area.reduce (28, 20);
     title.setBounds (area.removeFromTop (42));
     subtitle.setBounds (area.removeFromTop (25));
@@ -102,11 +88,6 @@ void LicenseOverlay::resized()
     codeInput.setBounds (area.removeFromTop (34));
     area.removeFromTop (8);
     activateButton.setBounds (area.removeFromTop (36));
-    area.removeFromTop (18);
-    ownerLabel.setBounds (area.removeFromTop (20));
-    ownerPasswordInput.setBounds (area.removeFromTop (34));
-    area.removeFromTop (8);
-    ownerButton.setBounds (area.removeFromTop (36));
-    area.removeFromTop (12);
+    area.removeFromTop (10);
     statusLabel.setBounds (area.removeFromTop (36));
 }
