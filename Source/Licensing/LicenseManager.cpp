@@ -1,4 +1,5 @@
 #include "LicenseManager.h"
+#include <juce_cryptography/juce_cryptography.h>
 #if JUCE_WINDOWS
  #include <windows.h>
  #include <wincrypt.h>
