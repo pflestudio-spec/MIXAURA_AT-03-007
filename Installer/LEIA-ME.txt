@@ -4,7 +4,7 @@ Conteudo desta pasta:
   VST3\MIXAURA AT 2001.vst3          -> o plugin
   Standalone\MIXAURA AT 2001.exe     -> versao de teste (abre sem DAW)
   INSTALAR.bat                        -> copia o plugin para a pasta VST3 do Windows
-  OpenSSL-LICENSE.txt                 -> licenca da dependencia criptografica
+  LICENSES.md                          -> avisos de licencas e dependencias
 
 Instalacao automatica:
   1. Clique com o botao direito em INSTALAR.bat > Executar como administrador.
@@ -22,7 +22,7 @@ Teste rapido sem DAW:
   entrada/saida de audio e cante com fones de ouvido.
 
 Dicas: Retune 20-50 ms e Humanize 20-40% para voz natural; Retune 0 ms para correcao rapida.
-Latencia ~27 ms, compensada automaticamente pela DAW.
+Latencia fixa aproximada: 41 ms em 44,1/48/96 kHz; o FL Studio compensa na reproducao.
 
 
 Ativação da licença:
