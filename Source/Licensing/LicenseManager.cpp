@@ -145,14 +145,26 @@ bool LicenseManager::loadActivation (CachedActivation& cached)
 
 void LicenseManager::requestCode (juce::String email)
 {
-    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para vincular a licença."); return; }
+    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para solicitar a ativação."); return; }
+    if (email.trim().isEmpty() || ! email.contains ("@")) { setStatus ("Informe um endereço Gmail válido."); return; }
     if (busy.exchange (true)) return;
-    setStatus ("Solicitando código por e-mail...");
+    setStatus ("Enviando solicitação de ativação...");
     runAsync ([this, email = email.trim().toLowerCase()] {
         bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "request" }, { "productId", "mixaura-autotune" }, { "email", email } }), networkError);
-        if (getOk (response)) setStatus ("Solicitação processada. Confira sua caixa de entrada e o spam.");
-        else setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Não foi possível solicitar o código.").toString());
+        const auto response = postJson (makePayload ({ { "action", "request" }, { "productId", "mixaura-autotune" }, { "email", email }, { "deviceId", deviceId } }), networkError);
+        if (getOk (response))
+        {
+            if ((bool) response.getProperty ("activated", false) && response.getProperty ("token", {}).toString().isNotEmpty())
+            {
+                CachedActivation cached { email, response.getProperty ("token", {}).toString(), "buyer", juce::Time::getCurrentTime().toMilliseconds() };
+                saveActivation (cached);
+                active.store (true);
+                setStatus ("MixAura ativado para " + email + ".");
+            }
+            else
+                setStatus ("Solicitação enviada para " + email + ". Aguarde a aprovação do proprietário; avisaremos quando a ativação estiver liberada.");
+        }
+        else setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Não foi possível solicitar a ativação.").toString());
         busy.store (false);
     });
 }
@@ -189,26 +201,6 @@ void LicenseManager::activateBuyer (juce::String email, juce::String code)
             setStatus ("Licença MixAura ativada neste computador.");
         }
         else setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Falha na ativação.").toString());
-        busy.store (false);
-    });
-}
-
-void LicenseManager::activateOwner (juce::String email, juce::String password)
-{
-    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para vincular o acesso do proprietário."); return; }
-    if (busy.exchange (true)) return;
-    setStatus ("Validando acesso do proprietário...");
-    runAsync ([this, email = email.trim().toLowerCase(), password] {
-        bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "owner" }, { "productId", "mixaura-autotune" }, { "email", email }, { "password", password }, { "deviceId", deviceId } }), networkError);
-        if (getOk (response))
-        {
-            CachedActivation cached { email, response.getProperty ("token", {}).toString(), "owner", juce::Time::getCurrentTime().toMilliseconds() };
-            saveActivation (cached);
-            active.store (true);
-            setStatus ("Acesso permanente do proprietário ativado.");
-        }
-        else setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Credencial do proprietário inválida.").toString());
         busy.store (false);
     });
 }
