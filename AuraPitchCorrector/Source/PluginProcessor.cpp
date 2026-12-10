@@ -41,7 +41,7 @@ void AuraAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,juce::Mid
     p.speed=*apvts.getRawParameterValue("speed"); p.automatic=*apvts.getRawParameterValue("automatic")>0.5f;
     p.formantPreserve=*apvts.getRawParameterValue("formants")>0.5f;
     const bool bypass=*apvts.getRawParameterValue("bypass")>0.5f;
-    if(!bypass) engine.process(buffer,p);
+    engine.process(buffer,p,bypass || !p.automatic);
     detectedMidi.store(engine.detectedMidi(),std::memory_order_relaxed);
     correctedMidi.store(engine.correctedMidi(),std::memory_order_relaxed);
     voiceDetected.store(engine.detectedMidi()>0.0f,std::memory_order_relaxed);
