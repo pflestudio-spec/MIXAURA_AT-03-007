@@ -126,6 +126,36 @@ void YinPitchDetector::analyse() noexcept
         if (diff[(size_t) gm] < fallbackThreshold) best = gm;
     }
 
+    // Harmonic guard: when the second/third harmonic dominates the fundamental,
+    // YIN can find a convincing dip at T/2 or T/3 before the true period T.
+    // A true fundamental normally has a very low CMNDF value; only reconsider
+    // a relatively weak first dip, then test integer-period multiples for a much
+    // stronger minimum. This avoids turning a clean fundamental into a sub-octave.
+    if (best > 0 && diff[(size_t) best] > 0.03f)
+    {
+        int fundamentalLag = best;
+        float fundamentalScore = diff[(size_t) best];
+        for (int harmonic = 2; harmonic <= 4; ++harmonic)
+        {
+            const int centre = best * harmonic;
+            if (centre > searchMax) break;
+            const int lo = std::max (searchMin, centre - 2);
+            const int hi = std::min (searchMax, centre + 2);
+            int candidate = lo;
+            for (int tau = lo + 1; tau <= hi; ++tau)
+                if (diff[(size_t) tau] < diff[(size_t) candidate]) candidate = tau;
+
+            const float candidateScore = diff[(size_t) candidate];
+            if (candidateScore < fundamentalScore * 0.65f
+                && candidateScore < 0.08f)
+            {
+                fundamentalLag = candidate;
+                fundamentalScore = candidateScore;
+            }
+        }
+        best = fundamentalLag;
+    }
+
     if (best < 0)
     {
         frequency = confidence = 0.0f;
