@@ -23,7 +23,7 @@ void PitchCorrector::reset()
 {
     voiced = false;
     gate = 1.0f;
-    settleHops = fastHops = 0; noteOffset = 0.0f;
+    settleHops = fastHops = 0; noteOffset = 0.0f; transitionRemaining = 0.0f;
     detectedMidi = centreMidi = targetPitch = desired = current = sustain = 0.0f;
     histCount = 0;
     target = candidate = -1;
@@ -130,12 +130,26 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     // Note Transition: the correction OFFSET (target - sung centre) glides between notes. The singer's own
     // movement is never pulled back toward the previous note.
     const float offsetTarget = (float) target - centreMidi;
-    if (resumed || afterGap || prev < 0) { noteOffset = offsetTarget; gate = params.toleranceMs > 0.0f ? 0.0f : 1.0f; }
-    const float tc = params.transitionMs < 0.5f ? 1.0f : (float) (1.0 - std::exp (-hopSeconds / (params.transitionMs * 0.001)));
-    // Keep following the singer's slowly moving note centre with the same smooth
-    // transition. The old 3x-duration cutoff switched this to an instantaneous update
-    // after a fixed time, which could create a small correction step on long held notes.
-    noteOffset += (offsetTarget - noteOffset) * tc;
+    const bool immediate = resumed || afterGap || prev < 0 || (target != prev && params.transitionMs < 0.5f);
+    if (immediate)
+    {
+        noteOffset = offsetTarget;
+        transitionRemaining = 0.0f;
+        gate = params.toleranceMs > 0.0f ? 0.0f : 1.0f;
+    }
+    else if (target != prev)
+        transitionRemaining = params.transitionMs * 0.001f;
+
+    // Use Note Transition only for the actual move to a new note. Once that glide
+    // has elapsed, follow the vibrato-free centre separately: a quicker follow when
+    // vibrato is disabled removes more of the singer's modulation; the natural mode
+    // keeps a slower centre follow so the original vibrato remains intact.
+    const float followMs = (params.vibratoOn && params.vibrato > 0.05f) ? 35.0f : 15.0f;
+    const float offsetMs = transitionRemaining > 0.0f ? params.transitionMs : followMs;
+    const float offsetCoeff = offsetMs < 0.5f ? 1.0f
+        : (float) (1.0 - std::exp (-hopSeconds / (offsetMs * 0.001f)));
+    noteOffset += (offsetTarget - noteOffset) * offsetCoeff;
+    transitionRemaining = std::max (0.0f, transitionRemaining - (float) hopSeconds);
 
     // Correction = offset to the target; the natural deviation (vibrato) is removed, kept (depth 100 %) or scaled.
     const float dev = midi - centreMidi;
