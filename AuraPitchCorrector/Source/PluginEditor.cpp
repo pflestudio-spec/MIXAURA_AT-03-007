@@ -7,7 +7,7 @@ AuraEditor::AuraEditor(AuraAudioProcessor& p):AudioProcessorEditor(&p),proc(p)
     keyBox.addItemList({"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"},1);
     scaleBox.addItemList({"Maior","Menor"},1);
     presetBox.addItemList({"Vocal Natural","Vocal Tight","Trap Modern","Funk Atual","Rap Lock","R&B Smooth","Hyperpop","Robotic Hard","Melodic Flow","Female Air","Deep Voice","Live Safe"},1);
-    for(auto* c:{(juce::Component*)&keyBox,&scaleBox,&presetBox}) addAndMakeVisible(*c);
+    addAndMakeVisible(keyBox); addAndMakeVisible(scaleBox); addAndMakeVisible(presetBox);
     for(auto* s:{&intelligence,&correction,&naturalness}) styleSlider(*s,false);
     for(auto* s:{&variation,&transition,&fine,&speed}) styleSlider(*s,true);
     auto add=[this](juce::Component& c){addAndMakeVisible(c);};
