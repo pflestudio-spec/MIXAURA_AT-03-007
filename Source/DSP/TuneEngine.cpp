@@ -130,9 +130,11 @@ void TuneEngine::process (float* const* channelData, int numChannels, int numSam
 
         if (detector.pushSample (mono))
         {
-            lastHz = detector.getFrequency();
+            const float detectedHz = detector.getFrequency();
+            const float detectorConfidence = detector.getConfidence();
+            lastHz = detectorConfidence >= 0.62f ? detectedHz : 0.0f;
             for (auto& r : recent) r *= recentDecay;
-            corrector.onPitchEstimate (lastHz, hopSeconds);
+            corrector.onPitchEstimate (lastHz, detectorConfidence, hopSeconds);
             clarity += ((lastHz > 0.0f ? detector.getConfidence() : 0.0f) - clarity) * 0.05f;
             if (lastHz > 0.0f) targetPeriod = (float) (sr / lastHz);
 
