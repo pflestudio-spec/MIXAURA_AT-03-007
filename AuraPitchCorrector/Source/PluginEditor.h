@@ -24,7 +24,7 @@ private:
     juce::LookAndFeel_V4 look;
     juce::ComboBox keyBox, scaleBox, presetBox;
     juce::Slider intelligence, correction, naturalness, variation, transition, fine, speed;
-    juce::TextButton autoButton{"AUTOMÁTICO"}, manualButton{"EDIÇÃO MANUAL"}, resetButton{"RESET"};
+    juce::TextButton autoButton{"AUTOMÁTICO"}, manualButton{"CORREÇÃO OFF"}, resetButton{"RESET"};
     juce::TextButton snapButton{"SNAP À ESCALA"}, analysisButton{"ANÁLISE INTELIGENTE"},
         musicalButton{"CORREÇÃO MUSICAL"}, expressionButton{"PRESERVAR EXPRESSÃO"};
     juce::Label status, detected, corrected;
