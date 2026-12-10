@@ -241,6 +241,8 @@ void AutoTune007Editor::onListenKey()
         autoKeyResult.setText ("Ouvindo...", dontSendNotification);
         autoKeyResult.setColour (Label::textColourId, AuraColours::text);
     }
+    else
+        proc.stopKeyListening();
     listenButton.setToggleState (listening, dontSendNotification);
     listenButton.setButtonText (listening ? "PARAR" : "AUTO KEY");
     updateKeyReadout();
@@ -259,7 +261,7 @@ void AutoTune007Editor::updateKeyReadout()
 {
     const auto e = proc.getKeyEstimate();
     const float mono = proc.getMonophonyRatio();
-    applyKeyButton.setEnabled (e.seconds >= 1.0f);
+    applyKeyButton.setEnabled (listening && e.seconds >= 3.0f && e.confidence >= 0.50f && e.reliable);
 
     if (e.seconds < 1.0f)
     {
@@ -272,11 +274,11 @@ void AutoTune007Editor::updateKeyReadout()
     const int predominant = (int) std::distance (h.begin(), std::max_element (h.begin(), h.end()));
 
     const int pct = (int) std::lround (e.confidence * 100.0f);
-    autoKeyResult.setText (keyName (e.key, e.scale) + "   " + String (pct) + "%", dontSendNotification);
+    autoKeyResult.setText ((e.confidence >= 0.50f ? keyName (e.key, e.scale) : String ("Analisando — ") + keyName (e.key, e.scale)) + "   " + String (pct) + "%", dontSendNotification);
     autoKeyResult.setColour (Label::textColourId, e.reliable ? AuraColours::neonLight : Colour (0xffffb454));
 
     String info;
-    info << (e.reliable ? "Confianca boa." : "BAIXA CONFIANCA - resultado provavel, nao confirmado.")
+    info << (e.confidence >= 0.50f && e.reliable ? "Confianca >= 50%: tonalidade disponivel para confirmar." : "CONFIANCA ABAIXO DE 50% - continue analisando; nao confirme ainda.")
          << "  Alternativa: " << keyName (e.altKey, e.altScale)
          << "\nNota predominante: " << noteNames()[predominant] << "   |   " << String (e.seconds, 1) << " s analisados";
 
