@@ -15,6 +15,7 @@ private:
     juce::Label title, subtitle, emailLabel, codeLabel, ownerPasswordLabel, statusLabel;
     juce::TextEditor emailInput, codeInput, ownerPasswordInput;
     juce::TextButton requestButton { "ENVIAR CÓDIGO POR E-MAIL" };
+    juce::TextButton checkButton { "TESTAR CHAVE" };
     juce::TextButton activateButton { "ATIVAR LICENÇA" };
     juce::TextButton ownerButton { "ENTRAR COMO PROPRIETÁRIO" };
     juce::String lastStatus;
