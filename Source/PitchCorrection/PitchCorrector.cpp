@@ -85,7 +85,8 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     // time constant: 100 ms made short legato syllables lag behind the singer, leaving the
     // previous scale target active for much of a 100-150 ms note. 35 ms still averages
     // 5-6 Hz vibrato, while allowing a genuine new note to settle before its correction window.
-    const float a = (float) (1.0 - std::exp (-hopSeconds / (fastHops > 0 ? 0.015 : 0.035)));
+    // A 25 ms steady centre tracker follows short sung notes more closely while still averaging 5-6 Hz vibrato.
+    const float a = (float) (1.0 - std::exp (-hopSeconds / (fastHops > 0 ? 0.015 : 0.025)));
     if (fastHops > 0) --fastHops;
     centreMidi += (midi - centreMidi) * a;
     const float off = std::abs (midi - centreMidi);
