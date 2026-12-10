@@ -34,6 +34,11 @@ LicenseOverlay::LicenseOverlay (AutoTune007Processor& p) : processor (p)
         processor.getLicenseManager().requestCode (emailInput.getText());
         refresh();
     };
+    checkButton.onClick = [this]
+    {
+        processor.getLicenseManager().checkBuyerCode (emailInput.getText(), codeInput.getText());
+        refresh();
+    };
     activateButton.onClick = [this]
     {
         processor.getLicenseManager().activateBuyer (emailInput.getText(), codeInput.getText());
@@ -53,7 +58,7 @@ LicenseOverlay::LicenseOverlay (AutoTune007Processor& p) : processor (p)
         ownerPasswordInput.clear();
         refresh();
     };
-    for (auto* component : { (Component*) &requestButton, (Component*) &activateButton, (Component*) &ownerButton })
+    for (auto* component : { (Component*) &requestButton, (Component*) &checkButton, (Component*) &activateButton, (Component*) &ownerButton })
         addAndMakeVisible (component);
 
     statusLabel.setJustificationType (Justification::centred);
@@ -69,6 +74,7 @@ void LicenseOverlay::refresh()
     statusLabel.setText (lastStatus, dontSendNotification);
     const bool busy = processor.getLicenseManager().isBusy();
     requestButton.setEnabled (! busy);
+    checkButton.setEnabled (! busy);
     activateButton.setEnabled (! busy);
     ownerButton.setEnabled (! busy);
 }
@@ -102,7 +108,10 @@ void LicenseOverlay::resized()
     codeLabel.setBounds (area.removeFromTop (20));
     codeInput.setBounds (area.removeFromTop (34));
     area.removeFromTop (8);
-    activateButton.setBounds (area.removeFromTop (36));
+    auto actionRow = area.removeFromTop (36);
+    checkButton.setBounds (actionRow.removeFromLeft (actionRow.getWidth() / 2 - 4));
+    actionRow.removeFromLeft (8);
+    activateButton.setBounds (actionRow);
     area.removeFromTop (10);
     statusLabel.setBounds (area.removeFromTop (30));
     area.removeFromTop (5);
