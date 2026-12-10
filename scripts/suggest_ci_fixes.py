@@ -22,7 +22,7 @@ RULES = [
      "Linking failed. Check that the implementation file is part of the target, required JUCE modules are linked, and runtime/architecture settings match (x64, MSVC runtime)."),
     (r"(?:timed out|timeout|hang|stall|stalled).{0,120}(?:error|fail|failed|killed)|(?:error|fail|failed|killed).{0,120}(?:timed out|timeout|hang|stall|stalled)",
      "A test timed out or stalled. Reproduce the named test alone, inspect loops and waits, confirm no blocking lock/network call in the audio callback, and profile the test before changing timeout values."),
-    (r"\[FAIL\]|\[ERROR\]|(?:\d+) tests? failed|The following tests FAILED|AudioQuality.{0,80}(?:failed|error)",
+    (r"\[FAIL\]|\[ERROR\]|(?:[1-9]\d*) tests? failed|The following tests FAILED|AudioQuality.{0,80}(?:failed|error)",
      "Audio/DSP quality check failed. Inspect the test's sample rate and block size, impulse/continuity/click metrics, pitch error and transition boundaries. Fix the DSP path and add a regression case; do not loosen thresholds without evidence."),
     (r"(?:realtime|heap allocation|mutex|lock-free|race).{0,120}(?:FAIL|ERROR|violation|detected)|(?:FAIL|ERROR|violation).{0,120}(?:realtime|allocation|mutex|race)",
      "Real-time safety check failed. Trace the callback call graph for new/delete, containers that resize, mutexes, I/O, SDK calls or waits. Move preparation to prepareToPlay()/message thread and publish state through verified lock-free atomics."),
