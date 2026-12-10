@@ -25,8 +25,17 @@ AuraEditor::AuraEditor(AuraAudioProcessor& p):AudioProcessorEditor(&p),proc(p)
     fineAttachment=std::make_unique<SliderAttachment>(proc.apvts,"fine",fine);
     speedAttachment=std::make_unique<SliderAttachment>(proc.apvts,"speed",speed);
     presetBox.onChange=[this]{proc.applyPreset(presetBox.getSelectedId()-1);};
-    autoButton.onClick=[this]{if(auto* v=proc.apvts.getParameter("automatic"))v->setValueNotifyingHost(1.0f);};
-    manualButton.onClick=[this]{if(auto* v=proc.apvts.getParameter("automatic"))v->setValueNotifyingHost(0.0f);};
+    auto setParam=[this](const char* id,float value)
+    {
+        if(auto* v=proc.apvts.getParameter(id))
+            v->setValueNotifyingHost(v->convertTo0to1(value));
+    };
+    autoButton.onClick=[setParam]{setParam("automatic",1.0f);};
+    manualButton.onClick=[setParam]{setParam("automatic",0.0f);};
+    snapButton.onClick=[setParam]{setParam("correction",1.0f);setParam("fine",1.0f);};
+    analysisButton.onClick=[setParam]{setParam("intelligence",0.95f);setParam("naturalness",0.92f);};
+    musicalButton.onClick=[setParam]{setParam("naturalness",0.98f);setParam("variation",0.90f);setParam("transition",0.92f);setParam("speed",0.45f);};
+    expressionButton.onClick=[setParam]{setParam("variation",1.0f);setParam("naturalness",1.0f);setParam("speed",0.35f);};
     resetButton.onClick=[this]{
         const char* ids[]={"intelligence","correction","naturalness","variation","transition","fine","speed"};
         const float vals[]={.85f,.70f,.95f,.75f,.80f,.90f,.60f};
