@@ -1,0 +1,1 @@
+# Presets\n\n12 starting points: Vocal Natural, Vocal Tight, Trap Modern, Funk Atual, Rap Lock, R&B Smooth, Hyperpop, Robotic Hard, Melodic Flow, Female Air, Deep Voice and Live Safe. Presets adjust the plugin's exposed correction parameters.\n
