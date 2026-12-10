@@ -66,21 +66,16 @@ target_link_libraries(MixAuraPitchCorrector PRIVATE
 
 include(CTest)
 if(BUILD_TESTING)
-    juce_add_console_app(MixAuraPitchCorrectorAudioTests
-        PRODUCT_NAME "Mix Aura Pitch Corrector Audio Tests")
-    target_sources(MixAuraPitchCorrectorAudioTests PRIVATE
+    add_executable(MixAuraPitchCorrectorAudioTests
         tests/PitchEngineAudioTests.cpp
         Source/PitchEngine.cpp)
-    juce_generate_juce_header(MixAuraPitchCorrectorAudioTests)
     target_include_directories(MixAuraPitchCorrectorAudioTests PRIVATE
         "${signalsmithstretch_SOURCE_DIR}"
         "${signalsmithstretch_SOURCE_DIR}/dsp")
     target_compile_definitions(MixAuraPitchCorrectorAudioTests PRIVATE
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(MixAuraPitchCorrectorAudioTests PRIVATE
-        juce::juce_audio_utils
-        juce::juce_dsp
-        juce::juce_audio_processors
+        juce::juce_audio_basics
         signalsmith-linear)
     add_test(NAME MixAuraPitchCorrectorAudioTests COMMAND MixAuraPitchCorrectorAudioTests)
 endif()
