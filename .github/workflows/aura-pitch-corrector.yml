@@ -17,7 +17,10 @@ jobs:
       - name: Compile VST3 and Standalone
         shell: pwsh
         run: cmake --build build/aura --config Release --parallel 2
-      - name: Run offline audio regression tests\n        shell: pwsh\n        run: ctest --test-dir build/aura -C Release --output-on-failure\n      - name: Validate VST3 with pluginval strictness 5
+      - name: Run offline audio regression tests
+        shell: pwsh
+        run: ctest --test-dir build/aura -C Release --output-on-failure
+      - name: Validate VST3 with pluginval strictness 5
         shell: pwsh
         run: |
           Invoke-WebRequest "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip" -OutFile pluginval.zip
