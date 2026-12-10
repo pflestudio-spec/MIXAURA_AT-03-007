@@ -149,8 +149,12 @@ void YinPitchDetector::analyse() noexcept
             if (candidateScore < fundamentalScore * 0.65f
                 && candidateScore < 0.08f)
             {
+                // Choose the shortest multiple with a clearly stronger minimum.
+                // Longer multiples are also periodic and can be even lower, but
+                // would incorrectly report an octave (or more) below the true F0.
                 fundamentalLag = candidate;
                 fundamentalScore = candidateScore;
+                break;
             }
         }
         best = fundamentalLag;
