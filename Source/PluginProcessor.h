@@ -38,7 +38,9 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     /** Key detection: GUI starts listening, then asks for the estimate. */
-    void startKeyListening() { clearHistogram.store (true); }
+    void startKeyListening() { keyListening.store (true); clearHistogram.store (true); }
+    void stopKeyListening() noexcept { keyListening.store (false); }
+    bool isKeyListening() const noexcept { return keyListening.load(); }
     void getDetectedKey (int& key, int& scale) const;
     aura::KeyEstimate getKeyEstimate() const;
     aura::KeyEstimate getRecentKeyEstimate() const;
@@ -62,7 +64,7 @@ public:
 private:
     aura::TuneEngine engine;
     LicenseManager license;
-    std::atomic<bool> clearHistogram { false };
+    std::atomic<bool> clearHistogram { false }, keyListening { false };
     std::atomic<float>* pBypass = nullptr, *pKey = nullptr, *pScale = nullptr, *pRetune = nullptr,
                       * pHumanize = nullptr, *pFlex = nullptr, *pA4 = nullptr, *pTransition = nullptr, *pAmount = nullptr,
                       * pVibrato = nullptr, *pFormant = nullptr, *pRange = nullptr, *pInGain = nullptr, *pOutGain = nullptr,
