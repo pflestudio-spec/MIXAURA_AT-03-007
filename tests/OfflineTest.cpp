@@ -106,7 +106,7 @@ int main()
             const double cents = detected > 0.0f ? 1200.0 * std::log2 (detected / hz) : 9999.0;
             const bool ok = std::abs (cents) < 25.0;
             if (! ok) ++failures;
-            std::printf ("[%s] YIN harmonic-dominant %.0fHz sr=%.0f -> %.2fHz (%+.1fc)\\n",
+            std::printf ("[%s] YIN harmonic-dominant %.0fHz sr=%.0f -> %.2fHz (%+.1fc)\n",
                          ok ? "PASS" : "FAIL", hz, sr, detected, cents);
         }
 
