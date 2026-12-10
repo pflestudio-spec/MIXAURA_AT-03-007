@@ -80,7 +80,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { ParamIDs::retune, 1 }, "Speed",
                                                        NormalisableRange<float> (0.0f, 400.0f, 0.1f, 0.45f), 30.0f, ms));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { ParamIDs::transition, 2 }, "Note Transition",
-                                                       NormalisableRange<float> (0.0f, 500.0f, 0.1f, 0.5f), 60.0f, ms));
+                                                       NormalisableRange<float> (0.0f, 500.0f, 0.1f, 0.5f), 120.0f, ms));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { ParamIDs::amount, 2 }, "Correction Amount",
                                                        NormalisableRange<float> (0.0f, 1.0f), 1.0f, percent));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { ParamIDs::humanize, 1 }, "Humanize",
