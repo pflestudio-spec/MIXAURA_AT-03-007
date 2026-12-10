@@ -144,11 +144,17 @@ void TuneEngine::process (float* const* channelData, int numChannels, int numSam
                     ++voicedHops;
                     const float m = corrector.getDetectedMidi();
                     // only stable, clearly periodic notes count toward the key
-                    if (detector.getConfidence() > 0.8f && std::abs (m - std::round (m)) < 0.35f)
+                    const float pitchError = std::abs (m - std::round (m));
+                    const float detectorConfidence = detector.getConfidence();
+                    // Count only highly periodic, near-semitone estimates; weight stronger frames more.
+                    if (detectorConfidence >= 0.85f && pitchError < 0.30f)
                     {
                         const int pc = ((int) std::lround (m) % 12 + 12) % 12;
-                        histogram[(size_t) pc] += (float) hopSeconds;
-                        recent[(size_t) pc] += (float) hopSeconds;
+                        const float evidence = (float) hopSeconds
+                                             * std::clamp ((detectorConfidence - 0.80f) / 0.20f, 0.0f, 1.0f)
+                                             * std::clamp (1.0f - pitchError / 0.30f, 0.0f, 1.0f);
+                        histogram[(size_t) pc] += evidence;
+                        recent[(size_t) pc] += evidence;
                     }
                 }
             }
