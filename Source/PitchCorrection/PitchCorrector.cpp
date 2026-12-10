@@ -172,7 +172,12 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
 
     // Humanize: sustained notes are corrected progressively slower (up to 4x)
     const float slow = 1.0f + 3.0f * params.humanize * std::min (1.0f, sustain / 0.35f);
-    coeff = coeffFor (params.speedMs * slow, sr);
+    // On a confirmed new note/phrase onset, use a short attack window so fast
+    // 100-120 ms syllables are already corrected before their centre has passed.
+    // Steady notes retain the user's Speed and Humanize settings unchanged.
+    const float responseMs = fastHops > 0 ? std::min (params.speedMs, 6.0f)
+                                          : params.speedMs * slow;
+    coeff = coeffFor (responseMs, sr);
     if (params.speedMs < 0.5f && params.humanize <= 0.0f) coeff = 1.0f;
     detectedMidi = midi;
 }
