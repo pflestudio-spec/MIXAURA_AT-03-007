@@ -70,7 +70,10 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     addAndMakeVisible (inMeter);
     addAndMakeVisible (outMeter);
 
-    // ---- keyboard
+    // ---- scale notes: collapsed by default to keep the main surface clean
+    notesToggle.setButtonText ("ESCALA / NOTAS  +");
+    notesToggle.onClick = [this] { notesExpanded = ! notesExpanded; resized(); repaint(); };
+    addAndMakeVisible (notesToggle);
     addAndMakeVisible (keyboard);
     keyboard.onNoteClicked = [this] (int pc) { onKeyboardNote (pc); };
     setupToggle (midiButton, ParamIDs::midiTarget, midiAtt);
@@ -435,43 +438,51 @@ void AutoTune007Editor::resized()
     formantModeBox.setBounds (I (944, 384, 130, 26));
     knob (formant, 1078, 360, 144, 54);
 
-    // Keyboard remains full-width and keeps all twelve selectable notes.
-    panels.add (R (12, 428, 1216, 78));
-    keyboard.setBounds (I (20, 434, 1060, 64));
-    midiButton.setBounds (I (1092, 438, 126, 28));
-    resetScaleButton.setBounds (I (1092, 472, 126, 28));
+    // Notes are hidden until requested; opening the scale drawer reveals the full keyboard.
+    notesToggle.setBounds (I (12, 428, 1216, 38));
+    keyboard.setVisible (notesExpanded);
+    midiButton.setVisible (notesExpanded);
+    resetScaleButton.setVisible (notesExpanded);
+    if (notesExpanded)
+    {
+        panels.add (R (12, 468, 1216, 42));
+        keyboard.setBounds (I (20, 470, 1060, 38));
+        midiButton.setBounds (I (1092, 472, 126, 28));
+        resetScaleButton.setBounds (I (1092, 472, 126, 28));
+    }
 
-    // Bottom controls are reorganized into five compact groups.
-    panels.add (R (12, 516, 220, 169));
-    hdrRange.setBounds (I (22, 522, 190, 18));
+    // Bottom controls move upward when the notes drawer is closed.
+    const float bottomY = notesExpanded ? 516.0f : 476.0f;
+    panels.add (R (12, bottomY, 220, 169));
+    hdrRange.setBounds (I (22, bottomY + 6, 190, 18));
     for (int i = 0; i < rangeButtons.size(); ++i)
     {
         const int col = i % 3, row = i / 3;
-        rangeButtons[i]->setBounds (I (22.0f + (float) col * 68.0f, 544.0f + (float) row * 34.0f, 64.0f, 28.0f));
+        rangeButtons[i]->setBounds (I (22.0f + (float) col * 68.0f, bottomY + 28.0f + (float) row * 34.0f, 64.0f, 28.0f));
     }
 
-    panels.add (R (240, 516, 112, 169));
-    hdrRef.setBounds (I (250, 522, 92, 18));
-    knob (a4, 248, 544, 96, 128);
+    panels.add (R (240, bottomY, 112, 169));
+    hdrRef.setBounds (I (250, bottomY + 6, 92, 18));
+    knob (a4, 248, bottomY + 28, 96, 128);
 
-    panels.add (R (360, 516, 250, 169));
-    hdrRoot.setBounds (I (370, 522, 220, 18));
+    panels.add (R (360, bottomY, 250, 169));
+    hdrRoot.setBounds (I (370, bottomY + 6, 220, 18));
     for (int i = 0; i < 12; ++i)
     {
         const int col = i % 4, row = i / 4;
-        rootButtons[i]->setBounds (I (370.0f + (float) col * 56.0f, 544.0f + (float) row * 38.0f, 52.0f, 32.0f));
+        rootButtons[i]->setBounds (I (370.0f + (float) col * 56.0f, bottomY + 28.0f + (float) row * 38.0f, 52.0f, 32.0f));
     }
 
-    panels.add (R (618, 516, 190, 169));
-    hdrScale.setBounds (I (628, 522, 170, 18));
-    scaleBox.setBounds (I (628, 544, 170, 28));
-    lblMonitor.setBounds (I (628, 580, 170, 16));
-    monitorBox.setBounds (I (628, 598, 170, 28));
+    panels.add (R (618, bottomY, 190, 169));
+    hdrScale.setBounds (I (628, bottomY + 6, 170, 18));
+    scaleBox.setBounds (I (628, bottomY + 28, 170, 28));
+    lblMonitor.setBounds (I (628, bottomY + 64, 170, 16));
+    monitorBox.setBounds (I (628, bottomY + 82, 170, 28));
 
-    panels.add (R (816, 516, 412, 169));
-    hdrAutoKey.setBounds (I (826, 522, 100, 18));
-    listenButton.setBounds (I (930, 520, 100, 26));
-    applyKeyButton.setBounds (I (1036, 520, 100, 26));
-    autoKeyResult.setBounds (I (826, 550, 390, 24));
-    autoKeyInfo.setBounds (I (826, 576, 390, 96));
+    panels.add (R (816, bottomY, 412, 169));
+    hdrAutoKey.setBounds (I (826, bottomY + 6, 100, 18));
+    listenButton.setBounds (I (930, bottomY + 4, 100, 26));
+    applyKeyButton.setBounds (I (1036, bottomY + 4, 100, 26));
+    autoKeyResult.setBounds (I (826, bottomY + 34, 390, 24));
+    autoKeyInfo.setBounds (I (826, bottomY + 60, 390, 96));
 }
