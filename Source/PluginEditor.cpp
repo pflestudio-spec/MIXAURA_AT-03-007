@@ -439,6 +439,7 @@ void AutoTune007Editor::resized()
     knob (formant, 1078, 360, 144, 54);
 
     // Notes are hidden until requested; opening the scale drawer reveals the full keyboard.
+    notesToggle.setButtonText (notesExpanded ? "ESCALA / NOTAS  -" : "ESCALA / NOTAS  +");
     notesToggle.setBounds (I (12, 428, 1216, 38));
     keyboard.setVisible (notesExpanded);
     midiButton.setVisible (notesExpanded);
@@ -446,9 +447,9 @@ void AutoTune007Editor::resized()
     if (notesExpanded)
     {
         panels.add (R (12, 468, 1216, 42));
-        keyboard.setBounds (I (20, 470, 1060, 38));
-        midiButton.setBounds (I (1092, 472, 126, 28));
-        resetScaleButton.setBounds (I (1092, 472, 126, 28));
+        keyboard.setBounds (I (20, 470, 820, 38));
+        midiButton.setBounds (I (858, 472, 160, 28));
+        resetScaleButton.setBounds (I (1028, 472, 190, 28));
     }
 
     // Bottom controls move upward when the notes drawer is closed.
