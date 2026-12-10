@@ -52,8 +52,15 @@ float PitchCorrector::median3 (float m) noexcept
     return std::max (std::min (a, b), std::min (std::max (a, b), c));
 }
 
-void PitchCorrector::onPitchEstimate (float hz, double hopSeconds) noexcept
+void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeconds) noexcept
 {
+    // A weak YIN fallback can lock to a harmonic or noisy consonant. Treat uncertain
+    // frames as unvoiced so the existing short-gap hold preserves the last valid note
+    // instead of steering the shifter toward a false target.
+    constexpr float minimumConfidence = 0.62f;
+    if (! std::isfinite (hz) || ! std::isfinite (confidence) || confidence < minimumConfidence)
+        hz = 0.0f;
+
     if (hz <= 0.0f)
     {
         ++unvoicedHops;
