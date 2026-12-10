@@ -7,6 +7,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Keep the newest branch revision as the one receiving full Windows CI resources.
+# This prevents every intermediate push from compiling the same large JUCE project.
+concurrency:
+  group: mixaura-at-03-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
