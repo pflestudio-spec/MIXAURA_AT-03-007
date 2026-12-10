@@ -3,6 +3,7 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <cstdint>
 #include <signalsmith-stretch.h>
 
 struct AuraParams
@@ -25,22 +26,45 @@ class PitchEngine
 public:
     void prepare(double sampleRate, int maxBlock);
     void reset();
-    void process(juce::AudioBuffer<float>& buffer, const AuraParams& p);
+    void process(juce::AudioBuffer<float>& buffer, const AuraParams& p, bool bypass = false);
     float detectedMidi() const noexcept { return detectedMidiValue; }
     float correctedMidi() const noexcept { return correctedMidiValue; }
     int latencySamples() const noexcept { return latency; }
+
 private:
     float detectYin(const float* x, int n, float& confidence) noexcept;
     int nearestScaleNote(float midi, const AuraParams& p) const noexcept;
     void updatePitch(const AuraParams& p) noexcept;
-    static constexpr int windowSize = 4096;
-    static constexpr int hopSize = 256;
+
+    int windowSize = 2048;
+    int hopSize = 128;
     double sr = 44100.0;
-    int maxBlockSize = 512, latency = 0, ringWrite = 0, samplesSinceAnalysis = 0;
+    double analysisSr = 22050.0;
+    int analysisDecimation = 2;
+    int decimationCounter = 0;
+    int maxBlockSize = 512;
+    int latency = 0;
+    int ringWrite = 0;
+    int samplesSinceAnalysis = 0;
+    int dryDelaySize = 1;
+    std::int64_t dryWrite = 0;
+    float analysisFilterState = 0.0f;
+    float analysisFilterCoeff = 1.0f;
+    float bypassMix = 0.0f;
+    float bypassCoeff = 0.0f;
+    float centreMidi = 0.0f;
+    float targetMidi = -1.0f;
+    float correctionSemitones = 0.0f;
+    float detectedMidiValue = 0.0f;
+    float correctedMidiValue = 0.0f;
+    float confidenceValue = 0.0f;
+    float currentF0 = 0.0f;
+    int targetCandidate = -1;
+    int candidateFrames = 0;
+    int unvoicedFrames = 0;
+
     std::vector<float> ring, monoFrame, difference, cumulative;
+    std::vector<float> dryDelayLeft, dryDelayRight;
     juce::AudioBuffer<float> inputScratch, outputScratch;
     signalsmith::stretch::SignalsmithStretch<float> stretcher;
-    float detectedMidiValue = 0.0f, correctedMidiValue = 0.0f;
-    float targetMidi = -1.0f, correctionSemitones = 0.0f, confidenceValue = 0.0f;
-    float currentF0 = 0.0f;
 };
