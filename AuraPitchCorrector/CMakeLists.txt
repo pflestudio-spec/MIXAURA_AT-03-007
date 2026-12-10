@@ -16,6 +16,7 @@ FetchContent_Declare(SignalsmithStretch
 FetchContent_Populate(SignalsmithStretch)
 juce_add_plugin(MixAuraPitchCorrector
     COMPANY_NAME "Mix Aura"
+    BUNDLE_ID com.mixaura.pitchcorrector
     PRODUCT_NAME "Mix Aura Pitch Corrector"
     PLUGIN_MANUFACTURER_CODE MxAu
     PLUGIN_CODE MxPc
@@ -27,6 +28,7 @@ juce_add_plugin(MixAuraPitchCorrector
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORIES Fx Tools)
+juce_generate_juce_header(MixAuraPitchCorrector)
 target_sources(MixAuraPitchCorrector PRIVATE
     Source/PluginProcessor.cpp Source/PluginProcessor.h
     Source/PluginEditor.cpp Source/PluginEditor.h
