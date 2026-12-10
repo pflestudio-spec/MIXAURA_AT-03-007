@@ -62,13 +62,13 @@ def main() -> int:
             out.append(f"{i}. {item}")
     else:
         out.append("No failure signature was detected in the captured logs.")
-        ctest = re.search(r"(\\d+)% tests passed, (\\d+) tests? failed", combined, re.IGNORECASE)
+        ctest = re.search(r"(\d+% tests passed, (\\d+) tests? failed", combined, re.IGNORECASE)
         if ctest:
             out.append(f"- CTest: {ctest.group(1)}% passed; {ctest.group(2)} failed.")
-        pytest = re.search(r"(\\d+) passed in ([0-9.]+s)", combined)
+        pytest = re.search(r"(\d+ passed in ([0-9.]+s)", combined)
         if pytest:
             out.append(f"- Python audio checks: {pytest.group(1)} passed in {pytest.group(2)}.")
-        if re.search(r"^SUCCESS\\s*$", combined, re.MULTILINE):
+        if re.search(r"^SUCCESS\s*$", combined, re.MULTILINE):
             out.append("- pluginval: SUCCESS.")
         out.append("Review warnings separately; this report only lists detected failure signatures.")
     out += ["", "## Captured logs", ""]
