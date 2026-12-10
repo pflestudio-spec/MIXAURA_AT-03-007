@@ -66,7 +66,9 @@ target_link_libraries(MixAuraPitchCorrector PRIVATE
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(MixAuraPitchCorrectorAudioTests
+    juce_add_console_app(MixAuraPitchCorrectorAudioTests
+        PRODUCT_NAME "Mix Aura Pitch Corrector Audio Tests")
+    target_sources(MixAuraPitchCorrectorAudioTests PRIVATE
         tests/PitchEngineAudioTests.cpp
         Source/PitchEngine.cpp)
     juce_generate_juce_header(MixAuraPitchCorrectorAudioTests)
