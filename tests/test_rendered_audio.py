@@ -80,3 +80,47 @@ def test_each_factory_preset_changes_the_processed_recording():
     assert len({row["preset"] for row in rows}) == 18
     assert all(float(row["difference_rms"]) > 1.0e-7 for row in rows)
     assert all(int(row["clipped_samples"]) == 0 for row in rows)
+
+def _window_rms(audio, start_frame, end_frame):
+    channels = audio["channels"]
+    values = audio["samples"]
+    total = 0.0
+    count = (end_frame - start_frame) * channels
+    for frame in range(start_frame, end_frame):
+        base = frame * channels
+        for channel in range(channels):
+            sample = values[base + channel] / 32768.0
+            total += sample * sample
+    return (total / max(count, 1)) ** 0.5
+
+
+def test_natural_real_vocal_has_no_sustained_note_dropouts(audio_triplet):
+    original, natural, _ = audio_triplet
+    rate = original["rate"]
+    window = max(1, int(rate * 0.020))
+    step = max(1, int(rate * 0.010))
+    frame_count = original["frames"]
+    input_levels = []
+    output_levels = []
+    starts = list(range(0, max(0, frame_count - window), step))
+    for start in starts:
+        end = min(frame_count, start + window)
+        input_levels.append(_window_rms(original, start, end))
+        output_levels.append(_window_rms(natural, start, end))
+
+    if len(input_levels) < 5:
+        pytest.skip("Voice clip is too short for dropout analysis.")
+
+    active_floor = max(input_levels) * 0.12
+    ratios = []
+    for index in range(1, len(input_levels) - 1):
+        # Only judge windows inside a continuous, clearly audible sung region.
+        if (input_levels[index - 1] >= active_floor
+                and input_levels[index] >= active_floor
+                and input_levels[index + 1] >= active_floor):
+            ratios.append(output_levels[index] / max(input_levels[index], 1e-9))
+
+    assert len(ratios) >= 5, "The selected vocal fixture did not contain enough active voice."
+    assert min(ratios) > 0.30, (
+        f"Natural correction created a severe short-time level collapse: min ratio={min(ratios):.3f}"
+    )
