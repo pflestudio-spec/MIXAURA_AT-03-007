@@ -15,7 +15,11 @@ void YinPitchDetector::prepare (double sampleRate, float minHz, float maxHz)
 
     minLag = std::max (2, (int) std::floor (decSr / maxHz));
     maxLag = (int) std::ceil (decSr / minHz);
-    windowSize = std::max (maxLag, (int) (decSr * 0.012));
+    // YIN needs enough waveform context to distinguish the fundamental from strong
+    // harmonics. A one-period window is fragile on low male voices; use at least two
+    // periods of the lowest allowed note. The detector runs inside the PSOLA lookahead,
+    // so this longer analysis context does not add host-reported latency.
+    windowSize = std::max (2 * maxLag, (int) (decSr * 0.012));
     frameLen = windowSize + maxLag + 2;
     hopSize = std::max (32, (int) (decSr * 0.005));
     searchMin = minLag;
@@ -66,7 +70,7 @@ void YinPitchDetector::analyse() noexcept
         frame[(size_t) i] = history[(size_t) ((histPos + i) % frameLen)];
 
     // Window sized to the search range: low voices get long windows, high voices react faster.
-    const int win = std::clamp (std::max (searchMax, (int) (decSr * 0.010)), 32, windowSize);
+    const int win = std::clamp (std::max (2 * searchMax, (int) (decSr * 0.010)), 32, windowSize);
 
     double energy = 0.0;
     for (int j = 0; j < win; ++j) energy += (double) frame[(size_t) j] * frame[(size_t) j];
