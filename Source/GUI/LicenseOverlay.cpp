@@ -22,44 +22,13 @@ LicenseOverlay::LicenseOverlay (AutoTune007Processor& p) : processor (p)
     emailInput.setInputRestrictions (254, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@._+-");
     addAndMakeVisible (emailInput);
 
-    codeLabel.setText ("CÓDIGO RECEBIDO", dontSendNotification);
-    codeLabel.setColour (Label::textColourId, Colours::white);
-    addAndMakeVisible (codeLabel);
-    codeInput.setTextToShowWhenEmpty ("MA-XXXX-XXXX-XXXX-XXXX", Colours::grey);
-    codeInput.setInputRestrictions (40, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-");
-    addAndMakeVisible (codeInput);
-
+    requestButton.setButtonText ("SOLICITAR ATIVAÇÃO POR E-MAIL");
     requestButton.onClick = [this]
     {
         processor.getLicenseManager().requestCode (emailInput.getText());
         refresh();
     };
-    checkButton.onClick = [this]
-    {
-        processor.getLicenseManager().checkBuyerCode (emailInput.getText(), codeInput.getText());
-        refresh();
-    };
-    activateButton.onClick = [this]
-    {
-        processor.getLicenseManager().activateBuyer (emailInput.getText(), codeInput.getText());
-        refresh();
-    };
-    ownerPasswordLabel.setText ("SENHA MESTRA DO PROPRIETÁRIO", dontSendNotification);
-    ownerPasswordLabel.setColour (Label::textColourId, Colours::white);
-    addAndMakeVisible (ownerPasswordLabel);
-    ownerPasswordInput.setPasswordCharacter ('*');
-    ownerPasswordInput.setTextToShowWhenEmpty ("Senha mestra cadastrada no Zite", Colours::grey);
-    ownerPasswordInput.setInputRestrictions (200);
-    addAndMakeVisible (ownerPasswordInput);
-
-    ownerButton.onClick = [this]
-    {
-        processor.getLicenseManager().activateOwner (emailInput.getText(), ownerPasswordInput.getText());
-        ownerPasswordInput.clear();
-        refresh();
-    };
-    for (auto* component : { (Component*) &requestButton, (Component*) &checkButton, (Component*) &activateButton, (Component*) &ownerButton })
-        addAndMakeVisible (component);
+    addAndMakeVisible (requestButton);
 
     statusLabel.setJustificationType (Justification::centred);
     statusLabel.setColour (Label::textColourId, Colour (0xffffd98b));
@@ -74,16 +43,13 @@ void LicenseOverlay::refresh()
     statusLabel.setText (lastStatus, dontSendNotification);
     const bool busy = processor.getLicenseManager().isBusy();
     requestButton.setEnabled (! busy);
-    checkButton.setEnabled (! busy);
-    activateButton.setEnabled (! busy);
-    ownerButton.setEnabled (! busy);
 }
 
 void LicenseOverlay::paint (Graphics& g)
 {
     g.fillAll (Colour (0xf0080810));
     auto card = getLocalBounds().toFloat().reduced (juce::jmax (18.0f, getWidth() * 0.08f));
-    card.setHeight (juce::jmin (card.getHeight(), 485.0f));
+    card.setHeight (juce::jmin (card.getHeight(), 310.0f));
     card.setCentre (getLocalBounds().toFloat().getCentre());
     g.setColour (Colour (0xff11121b));
     g.fillRoundedRectangle (card, 18.0f);
@@ -95,28 +61,15 @@ void LicenseOverlay::paint (Graphics& g)
 
 void LicenseOverlay::resized()
 {
-    auto area = getLocalBounds().withSizeKeepingCentre (juce::jmin (500, getWidth() - 32), juce::jmin (485, getHeight() - 32));
+    auto area = getLocalBounds().withSizeKeepingCentre (juce::jmin (500, getWidth() - 32), juce::jmin (310, getHeight() - 32));
     area.reduce (28, 20);
     title.setBounds (area.removeFromTop (42));
     subtitle.setBounds (area.removeFromTop (25));
-    area.removeFromTop (15);
+    area.removeFromTop (24);
     emailLabel.setBounds (area.removeFromTop (20));
-    emailInput.setBounds (area.removeFromTop (34));
-    area.removeFromTop (9);
-    requestButton.setBounds (area.removeFromTop (34));
+    emailInput.setBounds (area.removeFromTop (38));
+    area.removeFromTop (14);
+    requestButton.setBounds (area.removeFromTop (40));
     area.removeFromTop (12);
-    codeLabel.setBounds (area.removeFromTop (20));
-    codeInput.setBounds (area.removeFromTop (34));
-    area.removeFromTop (8);
-    auto actionRow = area.removeFromTop (36);
-    checkButton.setBounds (actionRow.removeFromLeft (actionRow.getWidth() / 2 - 4));
-    actionRow.removeFromLeft (8);
-    activateButton.setBounds (actionRow);
-    area.removeFromTop (10);
-    statusLabel.setBounds (area.removeFromTop (30));
-    area.removeFromTop (5);
-    ownerPasswordLabel.setBounds (area.removeFromTop (20));
-    ownerPasswordInput.setBounds (area.removeFromTop (34));
-    area.removeFromTop (8);
-    ownerButton.setBounds (area.removeFromTop (36));
+    statusLabel.setBounds (area.removeFromTop (42));
 }
