@@ -26,7 +26,8 @@ void PitchCorrector::reset()
     settleHops = fastHops = 0; noteOffset = 0.0f;
     detectedMidi = centreMidi = targetPitch = desired = current = sustain = 0.0f;
     histCount = 0;
-    target = -1;
+    target = candidate = -1;
+    candidateHops = 0;
     unvoicedHops = 0;
 }
 
@@ -84,7 +85,33 @@ void PitchCorrector::onPitchEstimate (float hz, double hopSeconds) noexcept
     // Target with hysteresis: stay on the current note until clearly closer to another
     const bool keep = target >= 0 && quantizer.isAllowed (target) && std::abs (centreMidi - (float) target) < 0.62f;
     const int prev = target;
-    if (! keep) target = quantizer.nearest (centreMidi);
+    const int proposed = keep ? target : quantizer.nearest (centreMidi);
+
+    // Debounce ordinary semitone changes across consecutive detector hops. This rejects
+    // brief pitch-detector excursions at consonants/vibrato boundaries without delaying
+    // clear leaps or a fresh phrase onset. The subsequent Note Transition still glides
+    // the correction offset, preserving the singer's portamento.
+    if (proposed == target)
+    {
+        candidate = target;
+        candidateHops = 0;
+    }
+    else if (target < 0 || afterGap || std::abs (proposed - target) >= 4)
+    {
+        target = proposed;
+        candidate = target;
+        candidateHops = 0;
+    }
+    else
+    {
+        if (candidate != proposed) { candidate = proposed; candidateHops = 1; }
+        else ++candidateHops;
+        if (candidateHops >= 2)
+        {
+            target = candidate;
+            candidateHops = 0;
+        }
+    }
 
     if (target < 0) { desired = 0.0f; coeff = releaseCoeff; detectedMidi = midi; return; }
 
