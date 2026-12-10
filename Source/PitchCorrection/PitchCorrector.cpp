@@ -154,7 +154,12 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
 
     // Correction = offset to the target; the natural deviation (vibrato) is removed, kept (depth 100 %) or scaled.
     const float dev = midi - centreMidi;
-    // PSOLA slightly attenuates fast pitch modulation during resynthesis. Keep 100%\n    // unity (the original vibrato depth), and apply a small calibrated compensation\n    // only when the user asks to enhance vibrato above 100%.\n    const float vibKeep = params.vibratoOn\n        ? (params.vibrato <= 1.0f ? params.vibrato : 1.0f + (params.vibrato - 1.0f) * 1.05f)\n        : 0.0f;
+    // PSOLA slightly attenuates fast pitch modulation during resynthesis. Keep 100%
+    // unity (the original vibrato depth), and apply a small calibrated compensation
+    // only when the user asks to enhance vibrato above 100%.
+    const float vibKeep = params.vibratoOn
+        ? (params.vibrato <= 1.0f ? params.vibrato : 1.0f + (params.vibrato - 1.0f) * 1.05f)
+        : 0.0f;
     float note = noteOffset;
     if (std::abs (offsetTarget) * 100.0f <= params.toleranceCents) note = 0.0f; // Tolerance Cents
     float d = note - (1.0f - vibKeep) * dev;
