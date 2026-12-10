@@ -7,7 +7,7 @@ namespace aura
 namespace
 {
 float coeffFor (double ms, double rate) { return ms < 0.5 ? 1.0f : (float) (1.0 - std::exp (-1.0 / (ms * 0.001 * rate))); }
-constexpr int voicedLossHops = 3;  // ~15 ms before the display says "unvoiced"
+constexpr int voicedLossHops = 8;  // ~40 ms: brief consonants / detector dips must not drop the PSOLA voice path
 constexpr int holdHops = 16;       // ~80 ms of held correction across gaps
 }
 
@@ -23,7 +23,7 @@ void PitchCorrector::reset()
 {
     voiced = false;
     gate = 1.0f;
-    settleHops = fastHops = 0; noteOffset = 0.0f; transitionRemaining = 0.0f;
+    settleHops = 0; noteOffset = 0.0f; transitionRemaining = 0.0f;
     detectedMidi = centreMidi = targetPitch = desired = current = sustain = 0.0f;
     histCount = 0;
     target = candidate = -1;
@@ -71,7 +71,7 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     }
 
     const bool resumed = unvoicedHops > holdHops || target < 0;
-    const bool afterGap = unvoicedHops > voicedLossHops; // new onset: no legato to glide from
+    const bool afterGap = unvoicedHops > holdHops; // only a genuine phrase gap resets legato
     unvoicedHops = 0;
 
     const float raw = 69.0f + 12.0f * std::log2 (hz / params.a4);
@@ -81,13 +81,9 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
 
     // Note centre (vibrato removed). Re-locks at once on a big jump, or when the voice has clearly settled
     // on a new pitch for 15 ms (end of a portamento) -> vibrato is never confused with a note change.
-    // After a re-lock the centre follows quickly for 60 ms. In steady singing use a 35 ms
-    // time constant: 100 ms made short legato syllables lag behind the singer, leaving the
-    // previous scale target active for much of a 100-150 ms note. 35 ms still averages
-    // 5-6 Hz vibrato, while allowing a genuine new note to settle before its correction window.
-    // A 25 ms steady centre tracker follows short sung notes more closely while still averaging 5-6 Hz vibrato.
-    const float a = (float) (1.0 - std::exp (-hopSeconds / (fastHops > 0 ? 0.015 : 0.025)));
-    if (fastHops > 0) --fastHops;
+    // A stable 30 ms centre tracker preserves natural vibrato and avoids the abrupt
+    // note-centre jumps that make real legato vocals sound synthetic.
+    const float a = (float) (1.0 - std::exp (-hopSeconds / 0.030));
     centreMidi += (midi - centreMidi) * a;
     const float off = std::abs (midi - centreMidi);
     settleHops = off > 0.8f ? settleHops + 1 : 0;
@@ -117,7 +113,7 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     {
         if (candidate != proposed) { candidate = proposed; candidateHops = 1; }
         else ++candidateHops;
-        if (candidateHops >= 2)
+        if (candidateHops >= 3)
         {
             target = candidate;
             candidateHops = 0;
@@ -175,13 +171,11 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     d *= params.amount;                                            // Correction Amount
     desired = std::clamp (d, -12.0f, 12.0f);
 
-    // Humanize: sustained notes are corrected progressively slower (up to 4x)
+    // Humanize: sustained notes are corrected progressively slower (up to 4x).
+    // Never override the user's Retune Speed with a hidden 6 ms attack: that made
+    // short real syllables snap unnaturally even when a slower speed was selected.
     const float slow = 1.0f + 3.0f * params.humanize * std::min (1.0f, sustain / 0.35f);
-    // On a confirmed new note/phrase onset, use a short attack window so fast
-    // 100-120 ms syllables are already corrected before their centre has passed.
-    // Steady notes retain the user's Speed and Humanize settings unchanged.
-    const float responseMs = fastHops > 0 ? std::min (params.speedMs, 6.0f)
-                                          : params.speedMs * slow;
+    const float responseMs = params.speedMs * slow;
     coeff = coeffFor (responseMs, sr);
     if (params.speedMs < 0.5f && params.humanize <= 0.0f) coeff = 1.0f;
     detectedMidi = midi;
