@@ -13,6 +13,7 @@ public:
     juce::String getStatus() const;
 
     void requestCode (juce::String email);
+    void checkBuyerCode (juce::String email, juce::String code);
     void activateBuyer (juce::String email, juce::String code);
     void activateOwner (juce::String email, juce::String password);
     void validateCached();
