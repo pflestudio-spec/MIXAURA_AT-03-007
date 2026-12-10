@@ -58,7 +58,7 @@ private:
 
     // music
     juce::OwnedArray<juce::TextButton> rootButtons, rangeButtons;
-    juce::TextButton resetScaleButton { "RESET SCALE" }, listenButton { "AUTO KEY" }, applyKeyButton { "ENVIAR" };
+    juce::TextButton resetScaleButton { "RESET SCALE" }, listenButton { "AUTO KEY" }, applyKeyButton { "ENVIAR" }, notesToggle { "ESCALA / NOTAS  +" };
 
     juce::Label hdrCorrection, hdrCharacter, hdrRange, hdrRef, hdrRoot, hdrScale, hdrAutoKey, lblFormant, lblMonitor,
                 lblIn, lblNote, lblCents, lblOut, valIn, valNote, valCents, valOut, autoKeyResult, autoKeyInfo, statusLabel;
@@ -67,7 +67,7 @@ private:
     VirtualKeyboard keyboard;
     LevelMeter inMeter { "IN" }, outMeter { "OUT" };
 
-    bool listening = false;
+    bool listening = false, notesExpanded = false;
     int keyTick = 0;
     float inDb = -60.0f, outDb = -60.0f;
 
