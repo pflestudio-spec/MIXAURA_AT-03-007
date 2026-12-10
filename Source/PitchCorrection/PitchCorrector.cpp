@@ -132,7 +132,10 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     const float offsetTarget = (float) target - centreMidi;
     if (resumed || afterGap || prev < 0) { noteOffset = offsetTarget; gate = params.toleranceMs > 0.0f ? 0.0f : 1.0f; }
     const float tc = params.transitionMs < 0.5f ? 1.0f : (float) (1.0 - std::exp (-hopSeconds / (params.transitionMs * 0.001)));
-    noteOffset += (offsetTarget - noteOffset) * (target != prev || sustain < params.transitionMs * 0.003f ? tc : 1.0f);
+    // Keep following the singer's slowly moving note centre with the same smooth
+    // transition. The old 3x-duration cutoff switched this to an instantaneous update
+    // after a fixed time, which could create a small correction step on long held notes.
+    noteOffset += (offsetTarget - noteOffset) * tc;
 
     // Correction = offset to the target; the natural deviation (vibrato) is removed, kept (depth 100 %) or scaled.
     const float dev = midi - centreMidi;
