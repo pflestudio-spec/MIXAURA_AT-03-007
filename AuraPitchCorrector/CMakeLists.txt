@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.22)
+project(MixAuraPitchCorrector VERSION 0.3.0)
+include(FetchContent)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+FetchContent_Declare(JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG 8.0.15
+    GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(JUCE)
+FetchContent_Declare(SignalsmithStretch
+    GIT_REPOSITORY https://github.com/Signalsmith-Audio/signalsmith-stretch.git
+    GIT_TAG main
+    GIT_SHALLOW TRUE
+    GIT_SUBMODULES_RECURSE TRUE)
+FetchContent_Populate(SignalsmithStretch)
+juce_add_plugin(MixAuraPitchCorrector
+    COMPANY_NAME "Mix Aura"
+    PRODUCT_NAME "Mix Aura Pitch Corrector"
+    PLUGIN_MANUFACTURER_CODE MxAu
+    PLUGIN_CODE MxPc
+    FORMATS VST3 Standalone
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT FALSE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    VST3_CATEGORIES Fx Tools)
+target_sources(MixAuraPitchCorrector PRIVATE
+    Source/PluginProcessor.cpp Source/PluginProcessor.h
+    Source/PluginEditor.cpp Source/PluginEditor.h
+    Source/PitchEngine.cpp Source/PitchEngine.h)
+target_include_directories(MixAuraPitchCorrector PRIVATE
+    "${SignalsmithStretch_SOURCE_DIR}"
+    "${SignalsmithStretch_SOURCE_DIR}/dsp")
+target_compile_definitions(MixAuraPitchCorrector PUBLIC
+    JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
+target_link_libraries(MixAuraPitchCorrector PRIVATE
+    juce::juce_audio_utils juce::juce_dsp juce::juce_audio_processors juce::juce_gui_extra
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags)
