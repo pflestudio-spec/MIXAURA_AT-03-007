@@ -69,11 +69,22 @@ void YinPitchDetector::analyse() noexcept
     for (int i = 0; i < frameLen; ++i)
         frame[(size_t) i] = history[(size_t) ((histPos + i) % frameLen)];
 
-    // Window sized to the search range: low voices get long windows, high voices react faster.
-    const int win = std::clamp (std::max (2 * searchMax, (int) (decSr * 0.010)), 32, windowSize);
+    // Use two periods of the last trusted estimate when possible. A fixed window
+    // based on the bottom of the singer's entire range makes every higher note wait
+    // unnecessarily long before a new target can be recognized.
+    const int estimatedLag = frequency > 0.0f
+        ? std::clamp ((int) std::lround (decSr / frequency), searchMin, searchMax)
+        : searchMax;
+    const int win = std::clamp (std::max (2 * estimatedLag, (int) (decSr * 0.010)), 32, windowSize);
+    const int top = std::min (searchMax + 1, maxLag);
+    // The ring is copied oldest-to-newest. Anchor the analysis at its newest samples;
+    // using frame[0] silently analysed an older section of the buffer, adding avoidable
+    // note-tracking lag (especially after enlarging the YIN window).
+    const int frameStart = std::max (0, frameLen - (win + top + 1));
+    const float* f = frame.data() + frameStart;
 
     double energy = 0.0;
-    for (int j = 0; j < win; ++j) energy += (double) frame[(size_t) j] * frame[(size_t) j];
+    for (int j = 0; j < win; ++j) energy += (double) f[j] * f[j];
     energetic = std::sqrt (energy / win) >= silenceRms;
     if (! energetic)
     {
@@ -84,8 +95,6 @@ void YinPitchDetector::analyse() noexcept
     // Difference function + cumulative mean normalisation (only up to the search range)
     diff[0] = 1.0f;
     double running = 0.0;
-    const float* f = frame.data();
-    const int top = std::min (searchMax + 1, maxLag);
     for (int tau = 1; tau <= top; ++tau)
     {
         double s = 0.0;
