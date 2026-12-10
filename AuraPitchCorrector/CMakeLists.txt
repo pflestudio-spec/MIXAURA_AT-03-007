@@ -70,6 +70,7 @@ if(BUILD_TESTING)
         tests/PitchEngineAudioTests.cpp
         Source/PitchEngine.cpp)
     target_include_directories(MixAuraPitchCorrectorAudioTests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/Source"
         "${signalsmithstretch_SOURCE_DIR}"
         "${signalsmithstretch_SOURCE_DIR}/dsp")
     target_compile_definitions(MixAuraPitchCorrectorAudioTests PRIVATE
