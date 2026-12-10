@@ -1,0 +1,1 @@
+Signalsmith Stretch is included at build time from its upstream repository and is distributed under its upstream MIT license. JUCE is fetched at build time; see https://juce.com/ for JUCE licensing terms.\n
