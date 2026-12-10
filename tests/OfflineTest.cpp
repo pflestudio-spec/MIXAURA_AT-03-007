@@ -143,6 +143,29 @@ int main()
         std::printf ("[%s] Continuity after 30ms gap: min level ratio %.2f\n", ok ? "PASS" : "FAIL", worst);
     }
 
+    // Confidence gating: one weak harmonic/noisy frame must not retarget the singer,
+    // while a subsequent clearly periodic new note must still be accepted immediately.
+    {
+        PitchCorrector corrector;
+        corrector.prepare (48000.0);
+        std::array<bool, 12> chromatic {};
+        chromatic.fill (true);
+        corrector.setMask (chromatic);
+        CorrectorParams params;
+        params.speedMs = 0.0f;
+        corrector.setParameters (params);
+        corrector.onPitchEstimate (220.0f, 0.98f, 0.005);
+        const int initialTarget = corrector.getTargetMidi();
+        corrector.onPitchEstimate (277.18f, 0.30f, 0.005); // deliberately unreliable frame
+        const bool rejectedWeakFrame = initialTarget == 57 && corrector.getTargetMidi() == 57;
+        corrector.onPitchEstimate (277.18f, 0.98f, 0.005); // clear new note, C#4
+        const bool acceptedStrongFrame = corrector.getTargetMidi() == 61;
+        if (! rejectedWeakFrame) ++failures;
+        if (! acceptedStrongFrame) ++failures;
+        std::printf ("[%s] Weak pitch frame cannot change target note\n", rejectedWeakFrame ? "PASS" : "FAIL");
+        std::printf ("[%s] High-confidence new note is accepted\n", acceptedStrongFrame ? "PASS" : "FAIL");
+    }
+
     // key detection: sing A, C#, E (A major triad) -> A major
     std::array<float, 12> h {}; h[9] = 3; h[1] = 2; h[4] = 2; h[11] = 1; h[2] = 1;
     int key = -1, scale = -1;
