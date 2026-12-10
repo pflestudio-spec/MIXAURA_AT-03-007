@@ -3,7 +3,7 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
-#include "signalsmith-stretch.h"
+#include <signalsmith-stretch.h>
 
 struct AuraParams
 {
