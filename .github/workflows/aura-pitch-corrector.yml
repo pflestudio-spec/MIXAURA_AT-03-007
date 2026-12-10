@@ -1,0 +1,53 @@
+name: Mix Aura Pitch Corrector — Windows VST3 CI
+on:
+  push:
+    branches: ["build/mix-aura-pitch-corrector"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure JUCE project
+        shell: pwsh
+        run: cmake -S AuraPitchCorrector -B build/aura -G "Visual Studio 17 2022" -A x64
+      - name: Compile VST3 and Standalone
+        shell: pwsh
+        run: cmake --build build/aura --config Release --parallel 2
+      - name: Validate VST3 with pluginval strictness 5
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip" -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval -Force
+          $validator = Get-ChildItem pluginval -Recurse -Filter pluginval.exe | Select-Object -First 1
+          if ($null -eq $validator) { throw "pluginval.exe not found" }
+          $plugin = "build/aura/MixAuraPitchCorrector_artefacts/Release/VST3/Mix Aura Pitch Corrector.vst3"
+          if (!(Test-Path $plugin)) { throw "VST3 not found: $plugin" }
+          & $validator.FullName --strictness-level 5 --validate-in-process --output-dir pluginval-logs --validate $plugin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package Windows x64 binaries
+        shell: pwsh
+        run: |
+          $vst3 = "build/aura/MixAuraPitchCorrector_artefacts/Release/VST3/Mix Aura Pitch Corrector.vst3"
+          $exe = "build/aura/MixAuraPitchCorrector_artefacts/Release/Standalone/Mix Aura Pitch Corrector.exe"
+          if (!(Test-Path $vst3)) { throw "VST3 missing" }
+          if (!(Test-Path $exe)) { throw "Standalone missing" }
+          New-Item -ItemType Directory -Force "Mix Aura Pitch Corrector/VST3", "Mix Aura Pitch Corrector/Standalone" | Out-Null
+          Copy-Item -Recurse $vst3 "Mix Aura Pitch Corrector/VST3/"
+          Copy-Item $exe "Mix Aura Pitch Corrector/Standalone/"
+          Copy-Item AuraPitchCorrector/README.md, AuraPitchCorrector/PRESETS.md, AuraPitchCorrector/THIRD_PARTY_NOTICES.md "Mix Aura Pitch Corrector/"
+          Compress-Archive -Path "Mix Aura Pitch Corrector" -DestinationPath "MixAura-Pitch-Corrector-Win64.zip" -Force
+          (Get-FileHash "MixAura-Pitch-Corrector-Win64.zip" -Algorithm SHA256).Hash | Set-Content "MixAura-Pitch-Corrector-Win64.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mixaura-pitch-corrector-win64-${{ github.run_number }}
+          path: |
+            MixAura-Pitch-Corrector-Win64.zip
+            MixAura-Pitch-Corrector-Win64.sha256
+            pluginval-logs/
+          if-no-files-found: warn
+          retention-days: 21
