@@ -74,8 +74,11 @@ void PitchCorrector::onPitchEstimate (float hz, double hopSeconds) noexcept
 
     // Note centre (vibrato removed). Re-locks at once on a big jump, or when the voice has clearly settled
     // on a new pitch for 15 ms (end of a portamento) -> vibrato is never confused with a note change.
-    // After a re-lock the centre follows quickly for 60 ms (catch the end of the slide), then slowly (vibrato-proof).
-    const float a = (float) (1.0 - std::exp (-hopSeconds / (fastHops > 0 ? 0.015 : 0.10)));
+    // After a re-lock the centre follows quickly for 60 ms. In steady singing use a 35 ms
+    // time constant: 100 ms made short legato syllables lag behind the singer, leaving the
+    // previous scale target active for much of a 100-150 ms note. 35 ms still averages
+    // 5-6 Hz vibrato, while allowing a genuine new note to settle before its correction window.
+    const float a = (float) (1.0 - std::exp (-hopSeconds / (fastHops > 0 ? 0.015 : 0.035)));
     if (fastHops > 0) --fastHops;
     centreMidi += (midi - centreMidi) * a;
     const float off = std::abs (midi - centreMidi);
