@@ -151,20 +151,32 @@ void LicenseManager::requestCode (juce::String email)
     setStatus ("Enviando solicitação de ativação...");
     runAsync ([this, email = email.trim().toLowerCase()] {
         bool networkError = false;
-        const auto response = postJson (makePayload ({ { "action", "request" }, { "productId", "mixaura-autotune" }, { "email", email }, { "deviceId", deviceId } }), networkError);
-        if (getOk (response))
+        bool activated = false;
+        for (int attempt = 0; attempt < 30 && ! activated; ++attempt)
         {
+            if (attempt > 0) juce::Thread::sleep (10000);
+            const auto response = postJson (makePayload ({ { "action", "request" }, { "productId", "mixaura-autotune" }, { "email", email }, { "deviceId", deviceId } }), networkError);
+            if (! getOk (response))
+            {
+                if (networkError) break;
+                setStatus (response.getProperty ("error", "Não foi possível solicitar a ativação.").toString());
+                break;
+            }
             if ((bool) response.getProperty ("activated", false) && response.getProperty ("token", {}).toString().isNotEmpty())
             {
                 CachedActivation cached { email, response.getProperty ("token", {}).toString(), "buyer", juce::Time::getCurrentTime().toMilliseconds() };
                 saveActivation (cached);
                 active.store (true);
+                activated = true;
                 setStatus ("MixAura ativado para " + email + ".");
             }
             else
-                setStatus ("Solicitação enviada para " + email + ". Aguarde a aprovação do proprietário; avisaremos quando a ativação estiver liberada.");
+                setStatus ("Pedido enviado para " + email + ". Aguardando sua aprovação por e-mail...");
         }
-        else setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Não foi possível solicitar a ativação.").toString());
+        if (! activated && networkError)
+            setStatus ("Sem conexão com o servidor. Tente novamente quando estiver online.");
+        else if (! activated)
+            setStatus ("Solicitação registrada para " + email + ". Assim que o proprietário aprovar, clique novamente para ativar.");
         busy.store (false);
     });
 }
