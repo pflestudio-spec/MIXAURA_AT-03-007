@@ -177,7 +177,8 @@ int main()
                 {
                     const double a = t; t += male[i].seconds;
                     if (expect[i] < 0) continue;
-                    const double got = pitchIn (y, sr, a + std::min (0.05, male[i].seconds * 0.4), t - 0.005, nullptr, 110.0);
+                    // Measure after the 30 ms note glide plus detector/debounce settling; do not grade a note mid-transition.
+                    const double got = pitchIn (y, sr, a + std::min (0.075, male[i].seconds * 0.62), t - 0.005, nullptr, 110.0);
                     const double err = (got - expect[i]) * 100;
                     ok = ok && std::abs (err) < 20;
                     char b[32]; std::snprintf (b, sizeof b, "%+.0fc ", err); res += b;
