@@ -33,7 +33,7 @@ public:
     void setMask (const std::array<bool, 12>& m) noexcept { quantizer.setMask (m); }
     void setParameters (const CorrectorParams& p) noexcept;
 
-    void onPitchEstimate (float hz, double hopSeconds) noexcept;
+    void onPitchEstimate (float hz, float confidence, double hopSeconds) noexcept;
     float nextRatio() noexcept;
 
     bool  isVoiced() const noexcept               { return voiced; }
