@@ -13,7 +13,10 @@ FetchContent_Declare(SignalsmithStretch
     GIT_TAG main
     GIT_SHALLOW TRUE
     GIT_SUBMODULES_RECURSE TRUE)
-FetchContent_Populate(SignalsmithStretch)
+FetchContent_GetProperties(SignalsmithStretch)
+if(NOT signalsmithstretch_POPULATED)
+    FetchContent_Populate(SignalsmithStretch)
+endif()
 juce_add_plugin(MixAuraPitchCorrector
     COMPANY_NAME "Mix Aura"
     BUNDLE_ID com.mixaura.pitchcorrector
@@ -34,8 +37,8 @@ target_sources(MixAuraPitchCorrector PRIVATE
     Source/PluginEditor.cpp Source/PluginEditor.h
     Source/PitchEngine.cpp Source/PitchEngine.h)
 target_include_directories(MixAuraPitchCorrector PRIVATE
-    "${SignalsmithStretch_SOURCE_DIR}"
-    "${SignalsmithStretch_SOURCE_DIR}/dsp")
+    "${signalsmithstretch_SOURCE_DIR}"
+    "${signalsmithstretch_SOURCE_DIR}/dsp")
 target_compile_definitions(MixAuraPitchCorrector PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(MixAuraPitchCorrector PRIVATE
