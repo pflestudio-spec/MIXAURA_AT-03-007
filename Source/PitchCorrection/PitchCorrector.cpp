@@ -87,7 +87,7 @@ void PitchCorrector::onPitchEstimate (float hz, float confidence, double hopSeco
     centreMidi += (midi - centreMidi) * a;
     const float off = std::abs (midi - centreMidi);
     settleHops = off > 0.8f ? settleHops + 1 : 0;
-    if (off > 1.5f || settleHops >= 3 || afterGap) { centreMidi = midi; settleHops = 0; fastHops = 12; }
+    if (off > 1.5f || settleHops >= 3 || afterGap) { centreMidi = midi; settleHops = 0; }
 
     // Target with hysteresis: stay on the current note until clearly closer to another
     const bool keep = target >= 0 && quantizer.isAllowed (target) && std::abs (centreMidi - (float) target) < 0.62f;
