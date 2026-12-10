@@ -132,22 +132,28 @@ void TuneEngine::process (float* const* channelData, int numChannels, int numSam
         {
             const float detectedHz = detector.getFrequency();
             const float detectorConfidence = detector.getConfidence();
-            lastHz = detectorConfidence >= 0.62f ? detectedHz : 0.0f;
+            const bool reliablePitch = detectedHz > 0.0f && detectorConfidence >= 0.62f;
+            // Keep the last accepted F0 through a weak frame. The corrector's voiced
+            // hold handles short gaps; zeroing lastHz here would incorrectly switch the
+            // PSOLA path to dry for a single noisy/consonant frame and create modulation.
+            if (reliablePitch)
+            {
+                lastHz = detectedHz;
+                targetPeriod = (float) (sr / lastHz);
+            }
             for (auto& r : recent) r *= recentDecay;
-            corrector.onPitchEstimate (lastHz, detectorConfidence, hopSeconds);
-            clarity += ((lastHz > 0.0f ? detector.getConfidence() : 0.0f) - clarity) * 0.05f;
-            if (lastHz > 0.0f) targetPeriod = (float) (sr / lastHz);
+            corrector.onPitchEstimate (detectedHz, detectorConfidence, hopSeconds);
+            clarity += ((reliablePitch ? detectorConfidence : 0.0f) - clarity) * 0.05f;
 
             if (detector.hadEnergy())
             {
                 ++energeticHops;
-                if (lastHz > 0.0f)
+                if (reliablePitch)
                 {
                     ++voicedHops;
                     const float m = corrector.getDetectedMidi();
                     // only stable, clearly periodic notes count toward the key
                     const float pitchError = std::abs (m - std::round (m));
-                    const float detectorConfidence = detector.getConfidence();
                     // Count only highly periodic, near-semitone estimates; weight stronger frames more.
                     if (detectorConfidence >= 0.85f && pitchError < 0.30f)
                     {
