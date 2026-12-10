@@ -52,6 +52,6 @@ private:
     float gate = 0.0f, detectedMidi = 0.0f, centreMidi = 0.0f, targetPitch = 0.0f, desired = 0.0f, current = 0.0f, sustain = 0.0f;
     float hist[3] {};
     float noteOffset = 0.0f;
-    int settleHops = 0, fastHops = 0, histCount = 0, target = -1, unvoicedHops = 0;
+    int settleHops = 0, fastHops = 0, histCount = 0, target = -1, candidate = -1, candidateHops = 0, unvoicedHops = 0;
 };
 } // namespace aura
