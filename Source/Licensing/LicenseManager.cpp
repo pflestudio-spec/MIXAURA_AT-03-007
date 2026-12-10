@@ -157,6 +157,22 @@ void LicenseManager::requestCode (juce::String email)
     });
 }
 
+void LicenseManager::checkBuyerCode (juce::String email, juce::String code)
+{
+    if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para testar a chave."); return; }
+    if (busy.exchange (true)) return;
+    setStatus ("Consultando a chave no servidor — sem ativá-la...");
+    runAsync ([this, email = email.trim().toLowerCase(), code = code.trim().toUpperCase()] {
+        bool networkError = false;
+        const auto response = postJson (makePayload ({ { "action", "check" }, { "productId", "mixaura-autotune" }, { "email", email }, { "code", code }, { "deviceId", deviceId } }), networkError);
+        if (getOk (response))
+            setStatus (response.getProperty ("message", "Chave válida.").toString());
+        else
+            setStatus (networkError ? "Sem conexão com o servidor de licenças." : response.getProperty ("error", "Chave recusada pelo servidor.").toString());
+        busy.store (false);
+    });
+}
+
 void LicenseManager::activateBuyer (juce::String email, juce::String code)
 {
     if (deviceId.isEmpty()) { setStatus ("Não foi possível identificar este computador para vincular a licença."); return; }
