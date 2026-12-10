@@ -69,6 +69,33 @@ jobs:
           $code = $LASTEXITCODE
           if ($code -ne 0) { exit $code }
 
+      - name: Download licensed real singing voices (Vocadito, CC BY 4.0)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Invoke-WebRequest "https://zenodo.org/records/5578807/files/vocadito.zip?download=1" -OutFile vocadito.zip
+          Expand-Archive vocadito.zip -DestinationPath vocadito -Force
+          $voice = Get-ChildItem vocadito -Recurse -Filter *.wav | Sort-Object Length -Descending | Select-Object -First 1
+          if ($null -eq $voice) { throw "No real-vocal WAV found in the Vocadito CC BY 4.0 dataset." }
+          "Selected real-vocal fixture: $($voice.FullName)" | Tee-Object -FilePath ci-logs/real-vocal-source.txt
+          "Vocadito source: https://zenodo.org/records/5578807 (CC BY 4.0)" | Add-Content ci-logs/real-vocal-source.txt
+
+      - name: Render and test the real human vocal through Auto-Tune
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $voice = Get-ChildItem vocadito -Recurse -Filter *.wav | Sort-Object Length -Descending | Select-Object -First 1
+          $renderer = "build/Release/AutoTune007AudioFileRenderer.exe"
+          if (!(Test-Path $renderer)) { throw "Audio renderer executable missing: $renderer" }
+          New-Item -ItemType Directory -Force test_audio/real_voice | Out-Null
+          & $renderer $voice.FullName "test_audio/real_voice" 2>&1 | Tee-Object -FilePath ci-logs/real-vocal-render.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --disable-pip-version-check pytest
+          $env:MIXAURA_SOURCE_WAV = $voice.FullName
+          $env:MIXAURA_OUTPUT_DIR = "test_audio/real_voice"
+          python -m pytest -q tests/test_rendered_audio.py 2>&1 | Tee-Object -FilePath ci-logs/real-vocal-quality.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Validate compiled VST3 with pluginval (strictness 5)
         shell: pwsh
         run: |
