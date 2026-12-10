@@ -79,7 +79,9 @@ void AutoTune007Processor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         buffer.clear (ch, 0, numSamples);
 
     aura::TuneSettings s;
-    s.bypass = pBypass->load() > 0.5f || ! license.isActive();
+    // Auto Key must listen to the untouched input: fade the wet path fully out while
+    // the detector/histogram continues analysing the original signal.
+    s.bypass = pBypass->load() > 0.5f || ! license.isActive() || keyListening.load();
     s.key = (int) pKey->load();
     s.scale = (int) pScale->load();
     s.retuneMs = pRetune->load();
