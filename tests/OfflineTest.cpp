@@ -40,6 +40,35 @@ static float measure (const std::vector<float>& x, double sr, size_t start)
     return fs[fs.size() / 2];
 }
 
+// Deliberately harmonic-dominant voice: the second harmonic is much louder than
+// the fundamental, a common source of octave-up errors in real vocal recordings.
+static float measureHarmonicDominant (double sr, double fundamentalHz)
+{
+    const size_t count = (size_t) (sr * 1.4);
+    std::vector<float> x (count);
+    double phase = 0.0;
+    for (size_t i = 0; i < count; ++i)
+    {
+        phase += 2.0 * kPi * fundamentalHz / sr;
+        x[i] = (float) (0.08 * std::sin (phase)
+                      + 1.00 * std::sin (2.0 * phase)
+                      + 0.22 * std::sin (3.0 * phase)
+                      + 0.10 * std::sin (4.0 * phase));
+    }
+
+    YinPitchDetector detector;
+    detector.prepare (sr, 60.0f, 1100.0f);
+    std::vector<float> estimates;
+    for (size_t i = 0; i < x.size(); ++i)
+        if (detector.pushSample (x[i]) && i > (size_t) (sr * 0.65)
+            && detector.getConfidence() >= 0.62f && detector.getFrequency() > 0.0f)
+            estimates.push_back (detector.getFrequency());
+
+    if (estimates.empty()) return 0.0f;
+    std::nth_element (estimates.begin(), estimates.begin() + (long) estimates.size() / 2, estimates.end());
+    return estimates[estimates.size() / 2];
+}
+
 static int failures = 0;
 
 static void run (const char* name, double sr, double inHz, TuneSettings s, double expectedHz, double vib = 0, TuneEngine* keep = nullptr)
@@ -69,6 +98,18 @@ static void run (const char* name, double sr, double inHz, TuneSettings s, doubl
 
 int main()
 {
+    // Harmonic-dominant fundamentals must not be mistaken for their second harmonic.
+    for (double sr : { 44100.0, 48000.0, 96000.0 })
+        for (double hz : { 110.0, 150.0, 220.0, 350.0 })
+        {
+            const float detected = measureHarmonicDominant (sr, hz);
+            const double cents = detected > 0.0f ? 1200.0 * std::log2 (detected / hz) : 9999.0;
+            const bool ok = std::abs (cents) < 25.0;
+            if (! ok) ++failures;
+            std::printf ("[%s] YIN harmonic-dominant %.0fHz sr=%.0f -> %.2fHz (%+.1fc)\\n",
+                         ok ? "PASS" : "FAIL", hz, sr, detected, cents);
+        }
+
     for (double sr : { 44100.0, 48000.0, 96000.0 })
     {
         TuneSettings chrom; chrom.scale = ScaleQuantizer::Chromatic;
